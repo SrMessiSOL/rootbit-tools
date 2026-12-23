@@ -40,7 +40,7 @@ book.amounts[index] = book.amounts[index] + credit
 book.last = side
 ```
 
-- Declare errors before statements. A named error has the same status as its number. Compact builds merge failures into code 1.
+- Declare errors before statements. A named error has the same status as its number. Compact builds map built-in failures below 16 to 1 and preserve user codes.
 - Plain enums preserve the raw byte ABI. A checked enum adds entry and write checks for valid tags, including existing account data. Direct assignments between different checked domains are rejected. Arithmetic still operates on integers. Annotate locals with `let` or `var` and a type such as `u8`, `u64` or `Side`.
 - Use a named index on numeric arrays of 1 to 64 elements. Each dynamic access checks bounds and selects among statically expanded fields. Cost grows with array length. Inputs are read-only.
 - Call non-generic multiline numeric functions in assignments, including conversions like `Bps(add_bps(x, y))`, arithmetic expressions, `require` guards and `if` conditions. Short-circuit expressions are unsupported. Keep generic calls as the entire right side of an assignment. Arguments are evaluated once. Use straight-line local bindings, guards and a final return. Recursion and nested control flow are unsupported. Import a local module with `use math as m` and refer to its members with `m::double`.
@@ -257,3 +257,70 @@ Non-generic multiline functions accept trailing decimal u64 defaults. Calls supp
 Compile the full example with `python3 rootbit.py --compact-errors --range-opt compare/full.root -o full.so`. The range profile is opt-in. It implies the fused arithmetic profile. Compact errors merge built-in failures, while explicit user error codes remain distinct.
 
 Run `python3 compare/proof34.py --range-opt` from the source checkout with the verification dependencies installed. The command checks all fourteen selectors against the compiled ELF and prints one JSON report. Read the [assumptions and replay instructions](compare/RANGE35.md) before interpreting the results.
+
+## 4.0 default compiler semantics
+
+The following rules apply to the Python compiler's default profile. A program
+consists of declarations followed by statements and a final accept. Declarations
+are in scope after definition. Functions are numeric and may refer to parameters
+and earlier functions. A block restores its incoming bindings on exit. Assignments
+to existing mutable locations persist across block exit.
+
+Let M be the packed account data, E the lexical bindings and S the instruction
+input. Evaluation returns a value or a failure. Execution starts with snapshot M0.
+
+* A field read selects its declared byte slice. Inputs are immutable. A let binds
+  once. A var introduces a mutable local. A store evaluates its right hand side,
+  checks the destination domain, then replaces only the destination bytes in M.
+  Account data writes require both mut and owned.
+* Evaluate operands in source order with expression grouping as parsed by the
+  frontend. For unsigned width w, checked(n,w) succeeds iff 0 <= n < 2^w.
+  Addition, subtraction and multiplication apply checked to the mathematical
+  result. Division is floor division and remainder is x - floor(x/y)*y. Both
+  require y > 0. Scalar &, | and ^ operate bitwise. Comparisons are unsigned
+  for numbers. Keys support identity comparisons.
+* A false require stops the path with its specified status or 13. An if executes
+  exactly one arm. A successful accept commits M with status 0. Failure returns
+  the status and rolls state back to M0 under transaction execution. An invoke
+  or close terminates effects on that path. Proof obligations are separate from
+  runtime guards. Use require for a condition that must be checked at runtime.
+* Input and data fields pack sequentially without alignment padding. u8 widens
+  exactly to u64. Scalar arithmetic uses u64. A u8 store checks 0..255 before
+  writing. Wide arithmetic uses the u128 rules above. narrow requires high word
+  zero. A pubkey occupies 32 bytes and has no implicit numeric conversion.
+  u32 is internal to layouts such as token metadata. It is not a user field.
+  Named ranges and checked enums use the guards described above.
+
+### Stable failure interfaces
+
+Run `rootbit diagnose PATH` for a source file or .rbb with the default profile.
+The command emits a JSON array with zero entries on success (exit 0) or the
+first failure (exit 1). Programmatic consumers should use code and stage.
+The message is descriptive. Line is a one-based reported line or null and
+can refer to expanded source. Command usage errors use exit 2.
+
+| Code | Stage | Meaning |
+|---|---|---|
+| RB200 | source | File or project resolution |
+| RB201 | lower | Expansion, syntax or IR construction |
+| RB202 | binary | Binary decoding |
+| RB203 | declaration | Program shape, names and layouts |
+| RB204 | compile | Expression, assignment, control flow or code generation |
+
+The formatter and linter retain RB001 for file errors, RB100 for formatting,
+RB101 for trailing whitespace, RB102 for tabs and RB103 for line length.
+
+| Default runtime status | Meaning |
+|---|---|
+| 0 | Success |
+| 1, 2 | Account count, duplicate account marker |
+| 3, 4 | Missing signer, missing write privilege |
+| 5, 6, 7 | Pinned account or executable check, data size, token layout or state |
+| 8, 9, 10 | Input size, owner, PDA |
+| 11, 12, 13 | Checked arithmetic or width, CPI failure, default guard |
+| 14, 15 | Reserved for built-ins |
+| 16 through 2147483647 | Explicit application error |
+
+Lowered checks such as a named range guard or a nonzero high word in narrow
+can return 13. Distinguish status from diagnostic codes. Specialized profiles
+and their assumptions require their own execution evidence.

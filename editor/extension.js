@@ -54,20 +54,20 @@ exports.activate = function (ctx) {
       }
     } catch (e) { stop(e); }
   });
-  async function navigate(method,doc,position) {
+  async function navigate(method,doc,position,extra={}) {
     const uri=doc.uri.toString();
     if (timers.has(uri)) sync(doc);
     if (stopped || !docs.has(uri)) return [];
     const version=doc.version;
     const items=await new Promise(resolve=>{
       pending.set(++id,resolve);
-      send(method,{textDocument:{uri},position},id);
+      send(method,{textDocument:{uri},position,...extra},id);
     });
     return doc.version===version ? items : [];
   }
   function location(doc,item) {
     const {start,end}=item.range;
-    return new vscode.Location(doc.uri,new vscode.Range(start.line,start.character,end.line,end.character));
+    return new vscode.Location(docs.get(item.uri)?.uri || doc.uri,new vscode.Range(start.line,start.character,end.line,end.character));
   }
   function close(doc) {
     const uri = doc.uri.toString();
@@ -106,6 +106,28 @@ exports.activate = function (ctx) {
           new vscode.MarkdownString().appendText(hover.contents.value));
       }
     }),
+    vscode.languages.registerReferenceProvider('rootbit',{
+      async provideReferences(doc,position,context) {
+        const refs=await navigate('textDocument/references',doc,position,{context});
+        return refs.map(item=>location(doc,item));
+      }
+    }),
+    vscode.languages.registerDocumentFormattingEditProvider('rootbit',{
+      async provideDocumentFormattingEdits(doc) {
+        const edits=await navigate('textDocument/formatting',doc);
+        return edits.map(edit=>vscode.TextEdit.replace(location(doc,edit).range,edit.newText));
+      }
+    }),
+    vscode.languages.registerRenameProvider('rootbit',{
+      async provideRenameEdits(doc,position,newName) {
+        const result=await navigate('textDocument/rename',doc,position,{newName});
+        const edits=result.changes?.[doc.uri.toString()];
+        if (!edits) throw new Error('No unambiguous local rename available.');
+        const changes=new vscode.WorkspaceEdit();
+        for (const edit of edits) changes.replace(doc.uri,location(doc,edit).range,edit.newText);
+        return changes;
+      }
+    }),
     vscode.languages.registerDefinitionProvider('rootbit',{
       async provideDefinition(doc,position) {
         return (await navigate('textDocument/definition',doc,position)).map(item=>location(doc,item));
@@ -130,6 +152,6 @@ exports.activate = function (ctx) {
         });
         return version === doc.version ? items.map(i=>new vscode.CompletionItem(i.label)) : [];
       }
-    }, '.'));
+    }, '.', ':'));
   vscode.workspace.textDocuments.forEach(sync);
 };

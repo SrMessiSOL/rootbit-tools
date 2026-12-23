@@ -1,0 +1,108 @@
+{
+  "schema": "rootbit/finance-replay/1",
+  "seed": "31960883445933814",
+  "corpus": "8bf6c003f152c6eaeba8c4a66e188568430d07f926926fd0b4e92838a93c4e0e",
+  "elf": "30f586ac11ee27c0fe7fda212352fb1d420ef5ceac4a6c42617d7d42adc09571",
+  "bytes": 5968,
+  "measurements": "52f062f3e86612c5b56129ff6af126c89fd33dc5cee71669508c17f5405f0507",
+  "operations": [
+    {
+      "opcode": 1,
+      "count": 10000,
+      "total": 534565,
+      "p95": 55,
+      "maximum": 55
+    },
+    {
+      "opcode": 2,
+      "count": 10000,
+      "total": 1358556,
+      "p95": 209,
+      "maximum": 223
+    },
+    {
+      "opcode": 3,
+      "count": 10000,
+      "total": 1767060,
+      "p95": 187,
+      "maximum": 196
+    },
+    {
+      "opcode": 4,
+      "count": 10000,
+      "total": 1784112,
+      "p95": 189,
+      "maximum": 196
+    },
+    {
+      "opcode": 5,
+      "count": 10000,
+      "total": 3221036,
+      "p95": 380,
+      "maximum": 408
+    },
+    {
+      "opcode": 6,
+      "count": 10000,
+      "total": 1929967,
+      "p95": 211,
+      "maximum": 225
+    },
+    {
+      "opcode": 7,
+      "count": 10000,
+      "total": 935671,
+      "p95": 100,
+      "maximum": 101
+    },
+    {
+      "opcode": 8,
+      "count": 10000,
+      "total": 1364110,
+      "p95": 307,
+      "maximum": 502
+    },
+    {
+      "opcode": 9,
+      "count": 10000,
+      "total": 504474,
+      "p95": 55,
+      "maximum": 55
+    },
+    {
+      "opcode": 10,
+      "count": 10000,
+      "total": 500000,
+      "p95": 50,
+      "maximum": 50
+    },
+    {
+      "opcode": 11,
+      "count": 10000,
+      "total": 571121,
+      "p95": 59,
+      "maximum": 60
+    },
+    {
+      "opcode": 12,
+      "count": 10000,
+      "total": 629409,
+      "p95": 67,
+      "maximum": 68
+    },
+    {
+      "opcode": 13,
+      "count": 10000,
+      "total": 820000,
+      "p95": 83,
+      "maximum": 83
+    },
+    {
+      "opcode": 14,
+      "count": 10000,
+      "total": 524027,
+      "p95": 54,
+      "maximum": 54
+    }
+  ]
+}

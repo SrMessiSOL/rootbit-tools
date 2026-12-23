@@ -1,0 +1,32 @@
+{
+  "shared_scaling": true,
+  "direct_exponent": true,
+  "zero_period_shortcut": true,
+  "ir": "e02efffcc3f4895d021aba2a19bfb375e03ba9f76ba2a5dd21e5dde2a2acba7b",
+  "elf": "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+  "vault": {
+    "status": "proved",
+    "selector": 10,
+    "success_instructions": 50,
+    "instruction_counts": {
+      "loader": 20,
+      "inputs": 9,
+      "dispatch": 1,
+      "guards": 6,
+      "subtract": 6,
+      "stores": 6,
+      "result": 2
+    },
+    "scope": "Valid single-account loader image, arbitrary u64 inputs, guards, six writes and explicit success"
+  },
+  "pair_terminal_paths": {
+    "2": 8,
+    "6": 10
+  },
+  "fee_splits": 2,
+  "assumptions": [
+    "valid single-account loader after the entry guards",
+    "pinned floor quotient helper contracts and local-call register restoration",
+    "atomic rollback on rejection"
+  ]
+}

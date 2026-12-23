@@ -224,6 +224,21 @@ def lower(c,binary):
                 if getattr(c,"balanced37",False):
                     from .balanced37 import balance
                     a=balance(a)
+                    if getattr(c,"finance38",False):
+                        from .finance38 import compact as compact38
+                        a=compact38(a)
+                        if getattr(c,"finance39",False):
+                            from .finance39 import lower as compact39
+                            from .profiles40 import policy
+                            profile = getattr(c,'finance40',None)
+                            mask = policy(profile)
+                            a=compact39(a, inline_fees=profile=='paired-fast' or bool(mask & 1),
+                                        affine=bool(mask & 16), single=bool(mask & 32),
+                                        zero_power=profile=='grid-15p' or bool(mask & 64),
+                                        direct_power=bool(mask & 128))
+                            if getattr(c,"finance40",None):
+                                from .finance40 import lower as lower40
+                                a=lower40(a,c.finance40)
                 elif getattr(c,"lean37",False) or getattr(c,"speed37",False):
                     from .lean37 import lower
                     a=lower(a, size=getattr(c,"lean37",False))

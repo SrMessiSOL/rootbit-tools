@@ -21,6 +21,7 @@ class State:
         self.env, self.types, self.conditions = {}, {}, []
         self.calls = []
         self.quantities = []
+        self.withheld = {}
         self.trace = []
         self.checked = 0
         self.obligations = []
@@ -49,7 +50,7 @@ class State:
     def fork(self):
         from copy import copy
         other=copy(self)
-        for k in ('conditions','env','calls','quantities','trace','obligations','scopes'):
+        for k in ('conditions','env','calls','quantities','withheld','trace','obligations','scopes'):
             setattr(other,k,getattr(self,k).copy())
         return other
 
@@ -224,6 +225,10 @@ class State:
                 decimals(mint,2)
             self.conditions.append(self.env[src+'.mint']==self.env[mint+'.key'])
         for acct in (src,dst):expect(acct,'token2022' if modern else 'token')
+        check(src!=dst,'self-transfers are outside the token accounting model')
+        if operation=='transfer_fee_checked':
+            self.withheld[dst]=self.withheld.get(dst,0)+fee
+            self.conditions.append(self.withheld[dst]<=MAX)
         n=self.value(amount)
         self.quantities.append(n)
         self.conditions.extend([self.env[src+'.mint']==self.env[dst+'.mint'],n>=fee])
@@ -301,6 +306,29 @@ def solve(s,goal=None):
     return {k:str(model.eval(x,model_completion=True)) for k,x in s.initial.items()}
 
 
+def token_accounting(state):
+    """Prove a separate balance equation for each mint on this accepting path."""
+    if not state.calls or any(c['operation']=='custom_interface' for c in state.calls):
+        return []
+    tokens=[name for name,a in state.p.accounts.items() if a.flags & {'token','token2022'}]
+    mints=[name for name,a in state.p.accounts.items() if 'mint2022' in a.flags]
+    reports=[]
+    for account in tokens:
+        mint=state.initial[account+'.mint']
+        delta=sum(z.If(state.initial[t+'.mint']==mint,
+                       state.env[t+'.balance']-state.initial[t+'.balance']+state.withheld.get(t,0),0)
+                  for t in tokens)
+        supply=sum(z.If(state.initial[m+'.key']==mint,
+                        state.env[m+'.supply']-state.initial[m+'.supply'],0) for m in mints)
+        witness=solve(state,delta==supply)
+        if witness is not None:
+            raise VerificationError(dict(status='counterexample',property='token accounting',
+                                         account=account,path=state.trace,inputs=witness))
+        reports.append(dict(mint_of=account,status='proved',
+                            equation='balance delta + withheld delta = supply delta'))
+    return reports
+
+
 def verify(program):
     check(program.contracts or any(row[0]=='prove' for _,row in program.body),'verification needs a contract or prove statement')
     check(not program.functions,'inline functions before SMT verification')
@@ -313,7 +341,7 @@ def verify(program):
             if witness is not None:
                 raise VerificationError(dict(status='counterexample',line=line,property=ast.unparse(test),
                                              path=state.trace,inputs=witness))
-        results.append(dict(proofs=state.obligations,branches=state.trace,transfers=state.calls,checked_ranges=state.checked))
+        results.append(dict(token_accounting=token_accounting(state),proofs=state.obligations,branches=state.trace,transfers=state.calls,checked_ranges=state.checked))
     if results and not program.contracts and not any(r['proofs'] for r in results):
         raise VerificationError(dict(status='inconclusive',reason='no reachable proof obligations'))
     if not results:raise VerificationError(dict(status='inconclusive',reason='no accepting paths'))

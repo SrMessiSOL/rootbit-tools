@@ -1,0 +1,39 @@
+{
+  "training_seed": "10443294274603112228",
+  "budget": 5999,
+  "profiles": [
+    {
+      "profile": "compact",
+      "bytes": 5968,
+      "mean": 117.50617142857143,
+      "p95": 297,
+      "maximum": 491,
+      "sha256": "30f586ac11ee27c0fe7fda212352fb1d420ef5ceac4a6c42617d7d42adc09571",
+      "csv": "0c9ceb6b2f9593bd1c914d8d9be8cb58d429e3578d0b7819c3f50b66a8b8fde2"
+    },
+    {
+      "profile": "split",
+      "bytes": 6024,
+      "mean": 117.50545,
+      "p95": 297,
+      "maximum": 491,
+      "sha256": "d541b1840b59b8eca687ef2555e415a56821c9f34fc7cda27f223611ec588e74",
+      "csv": "360bf0493ac45756d109c8d06c12b0d959ac2913fd39f5da719d796f56e3c821"
+    },
+    {
+      "profile": "speed",
+      "bytes": 6120,
+      "mean": 110.68827857142857,
+      "p95": 275,
+      "maximum": 491,
+      "sha256": "ec278f645dd8caf8c328d35e07a3f88090b34a436d044d6bb86f192f573dbb09",
+      "csv": "9b7ba50e1408778721157ed934344462c2a53db44ca1ade96186aed373c5c6c5"
+    }
+  ],
+  "frontier": [
+    "compact",
+    "split",
+    "speed"
+  ],
+  "selected": "compact"
+}

@@ -1,6 +1,8 @@
-# Rootbit Developer Experience 1.2
+# Rootbit Developer Experience 1.3 preview
 
-For Rootbit 3.7.3. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.0.0. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+
+[Binding roadmap](ROADMAP.md) · [Current milestone and versions](STATUS.md) · [Canonical sources and migration](reports/c01/README.md)
 
 ## First project
 
@@ -30,9 +32,30 @@ The bounded and amounts folders under starters (dx/starters in the source tree) 
 
 ## Editing and testing
 
-Install the VSIX using VS Code's Install from VSIX command. Point the machine setting rootbit.compiler at your trusted executable. Open trusted projects only. Try rbcounter, rbguard and rbpost snippets. Hover shows the declaration in the current buffer. Navigation and diagnostics do not resolve cross-file dependencies. Use rootbit check for the full project. Editors with LSP support can launch `rootbit lsp` over stdio.
+Install the VSIX using VS Code's Install from VSIX command. Point the machine setting rootbit.compiler at your trusted executable. Open trusted projects only. Try rbcounter, rbguard and rbpost snippets. Hover shows the declaration in the current buffer. Diagnostics use the active buffer only. Use rootbit check for the full project. Editors with LSP support can launch `rootbit lsp` over stdio. In an LSP client, Find References lists uses in the open buffer, including qualified fields such as `config.fee`. It skips comments, quoted text and ambiguous declarations. This is lexical navigation within a single file.
 
 Use the language guide and specification included with this kit. The generated Tree-sitter parser provides editor structure. The compiler remains authoritative. The TextMate grammar is the syntax-highlighting asset for VS Code and the proposed GitHub integration.
+
+## Editor preview
+
+VS Code and LSP clients offer formatting, references, rename and keyword suggestions. Format edits require the same encoded IR. Rename applies only to unambiguous declarations in standalone, compiling programs and validates the edited buffer. Review edits before saving. In a project with a bundled package, open the matching vendor file as well as src/main.root to jump to definitions and complete names such as `sol::slot_age`. The server checks the open vendor bytes against the bundled digest. It does not read workspace files or resolve arbitrary dependencies.
+
+Load dx/rootbit.lua from a trusted Neovim 0.11+ configuration. For Zed, use Install Dev Extension with dx/zed for experimental syntax highlighting. Zed needs access to the pinned grammar repository. The local VSIX uses rootbit-local and is a development build.
+
+## Solana library preview
+
+Run `rootbit install solana@0.1.0` in a project and place the following in src/main.root. Run `rootbit check` and `rootbit build` before adapting the fixture.
+
+```text
+program ledger
+use solana as sol
+input balance:u64 reserve:u64
+account state signer mut owned value:u64
+state.value = sol::spendable(balance,reserve)
+accept
+```
+
+The library also provides after_transfer(balance,quantity,fee), slot_age(current,observed) and slot_deadline(start,duration). These use checked u64 arithmetic. The caller supplies actual amounts and slots. These helpers neither transfer funds nor query the network.
 
 ## Formatting and diagnostics
 
@@ -74,3 +97,39 @@ rootbit claim --network mainnet-beta --program "$ID" --repository "$REPO" --comm
 Review the exact JSON, then use your own compatible authority wallet to sign those UTF-8 bytes without a newline as a detached Ed25519 message. The second command requires the attest extra and the base64 signature. It validates against current finalized authority, slot and executable hash. Share only the resulting public declaration. No key is requested. Immutable programs and authorities without direct signing support cannot use this mechanism. A signature proves control at verification time. It does not prove identity or reproducibility.
 
 An independent reviewer should rebuild the pinned source in isolation with the recorded compiler and options and run `rootbit verify --network mainnet-beta --program "$ID"` for programs with proof obligations. Record the revision, compiler artifact, network, deployment slot and matching executable hash separately from declarations.
+
+## Checked token operations in the 3.8 preview
+
+The examples in verified/tokens use positional arguments. Amounts are base units and decimals are a u8 input. Use declared identifiers for every parameter.
+
+| Helper | Account model | Example |
+|---|---|---|
+| solana.spl_transfer_checked | Classic SPL Token | classic.root |
+| solana.token2022_transfer_checked | Token-2022 with explicit expected fee | fees.root |
+| solana.token2022_mint_checked | Token-2022 mint and wallet | mint.root |
+| solana.token2022_burn_checked | Token-2022 mint and wallet | burn.root |
+
+Pin the callee with solana.token_program or solana.token2022_program. The checked fee helper requires the caller to supply the expected fee. The token program checks its current fee configuration. The epoch_fee.root example selects the older or newer schedule using clock.epoch and computes a capped, rounded fee. It requires the supported transfer fee extensions and excludes transfer hooks. The custody examples use a PDA signer. See [runtime measurements and proof boundaries](reports/3.8-dev2/README.md).
+
+Run `rootbit verify verified/tokens/fees.root` with the verification extra. The SMT report includes a per-mint equation for successful modeled token paths. Balance changes plus newly withheld fees equal changes to modeled mint supply. It assumes distinct accounts, valid layouts and successful token CPIs. Paths containing custom interfaces omit this check. This does not prove that the external program will accept the transfer or that an arbitrary executable matches the IR.
+
+## 3.9 compact finance preview
+
+Build the fixed financial suite with Z3 installed.
+
+    python3 rootbit.py --finance39 bench38/finance.root -o candidate.so
+
+The profile checks the exact 3.8 layout before rewriting it. It prioritizes ELF size and keeps the explicit success return. Compare the [measured tradeoffs](reports/3.9-dev1/README.md) before selecting it. The [joint replay proposal](bench38/REPLAY.md) includes portable signed-settlement fixtures and a reader for the pinned shared finance receipt.
+
+## 4.0 experimental finance compiler
+
+Use the canonical financial source and an interpreter with Z3 installed.
+
+    python3 rootbit.py --finance40 claim40 bench38/finance.root -o candidate.so
+    python3 -m rb.translation40 bench38/finance.root candidate.so
+    python3 rootbit.py build verified/tokens/epoch_fee.root -o epoch.so
+    python3 -m rb.epoch40 epoch.so
+
+The 256-profile search varies fee splitting, paired division, zero exits and single-word division. The search also varies zero-period handling and register use for Claim and exponentiation. The claim40 profile scales both wide ratios once, selects a verified fee layout and shares the false rent exit. The flow40 backend uses the grid-d5w arithmetic with a synthesized dispatch and global register liveness. The experimental range40 and native40 profiles change the division strategy. These profiles depend on the pinned finance layout. The translator checks specific paths under documented helper contracts. The epoch verifier covers the pinned example under a successful SPL transfer model.
+
+See the [measurement report](reports/4.0-dev6/README.md) and [joint replay format](bench38/REPLAY.md) for the comparison scope.

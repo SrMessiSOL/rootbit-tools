@@ -1,0 +1,12 @@
+id = "rootbit"
+name = "Rootbit"
+version = "0.1.0"
+schema_version = 1
+authors = ["Rootbit"]
+description = "Rootbit syntax for Solana programs"
+repository = "https://github.com/SrMessiSOL/rootbit-tools"
+
+[grammars.rootbit]
+repository = "https://github.com/SrMessiSOL/rootbit-tools"
+rev = "8cd901838207b2b9f94cba523917ac97d9954cfa"
+path = "tree-sitter-rootbit"

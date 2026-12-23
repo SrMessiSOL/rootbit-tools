@@ -1,0 +1,29 @@
+{
+  "training_seed": "10443294274603112228",
+  "budget": 5999,
+  "profiles": [
+    {
+      "profile": "grid-d5",
+      "bytes": 5976,
+      "mean": 107.36042857142857,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "3a3eb6c0d2919571e974fcf5fc289b33027b48fadbb8c983d4b769719e275c13",
+      "csv": "01bf2edb5d63068ad40ce0355da88296ee950bbd47308f0ab5e7ce335d52d5f0"
+    },
+    {
+      "profile": "grid-d5w",
+      "bytes": 5984,
+      "mean": 107.35940714285714,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "22109bdd3413e3c91633f38ed9fcb374e35f36bcac4a6eca0d4ec9c600e429d0",
+      "csv": "9dde5dcfbdb945f756d448c3c97dcfbf37eac72f23bb577cc0bf86ab6629d899"
+    }
+  ],
+  "frontier": [
+    "grid-d5",
+    "grid-d5w"
+  ],
+  "selected": "grid-d5w"
+}

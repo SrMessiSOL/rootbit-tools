@@ -1,0 +1,8 @@
+{
+  "status": "proved",
+  "sum_adds": 2,
+  "overflow_guards": 2,
+  "balance_guards": 1,
+  "final_subtract": 1,
+  "checked_subtract_cost": 6
+}

@@ -1,0 +1,218 @@
+{
+  "accepted_costs": {
+    "1": [
+      6412,
+      6412,
+      0,
+      117,
+      0
+    ],
+    "2": [
+      10807,
+      10684,
+      10,
+      94,
+      0
+    ],
+    "3": [
+      5672,
+      5670,
+      2,
+      42,
+      0
+    ],
+    "4": [
+      6998,
+      6996,
+      2,
+      51,
+      0
+    ],
+    "5": [
+      11908,
+      11895,
+      3,
+      74,
+      0
+    ],
+    "6": [
+      7063,
+      7047,
+      3,
+      69,
+      0
+    ],
+    "7": [
+      10230,
+      10230,
+      0,
+      103,
+      0
+    ],
+    "8": [
+      16870,
+      16870,
+      0,
+      48,
+      0
+    ],
+    "9": [
+      7593,
+      7593,
+      0,
+      145,
+      0
+    ],
+    "10": [
+      2350,
+      2350,
+      0,
+      47,
+      0
+    ],
+    "11": [
+      4764,
+      4764,
+      0,
+      85,
+      0
+    ],
+    "12": [
+      4093,
+      4093,
+      0,
+      63,
+      0
+    ],
+    "13": [
+      3174,
+      3174,
+      0,
+      39,
+      0
+    ],
+    "14": [
+      4623,
+      4623,
+      0,
+      86,
+      0
+    ]
+  },
+  "pairs": [
+    {
+      "seed": 40501,
+      "inputs": "fe7dbaedf5621d334dd04822ff6d8fdf1f582cf2b0f2c1c85620aa3b9f6380d2",
+      "groups": {
+        "claim_short": {
+          "count": 500,
+          "base": 98.0,
+          "split": 98.0,
+          "improved": 0,
+          "worse": 0
+        },
+        "claim_long": {
+          "count": 500,
+          "base": 172.926,
+          "split": 168.038,
+          "improved": 500,
+          "worse": 0
+        },
+        "withdraw_short": {
+          "count": 500,
+          "base": 95.0,
+          "split": 95.0,
+          "improved": 0,
+          "worse": 0
+        },
+        "withdraw_long": {
+          "count": 500,
+          "base": 170.526,
+          "split": 165.436,
+          "improved": 500,
+          "worse": 0
+        }
+      },
+      "elfs": [
+        "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+        "1dde63e39b8e0efd3dac35bdda601c458f30bfac3bc84750b30e12d0f9c76a12"
+      ]
+    },
+    {
+      "seed": 40502,
+      "inputs": "4170e3bc7924853398ed11cc6c3b9be8809e67f7285f601ecadf99e299315928",
+      "groups": {
+        "claim_short": {
+          "count": 500,
+          "base": 98.0,
+          "split": 98.0,
+          "improved": 0,
+          "worse": 0
+        },
+        "claim_long": {
+          "count": 500,
+          "base": 173.074,
+          "split": 168.238,
+          "improved": 500,
+          "worse": 0
+        },
+        "withdraw_short": {
+          "count": 500,
+          "base": 95.0,
+          "split": 95.0,
+          "improved": 0,
+          "worse": 0
+        },
+        "withdraw_long": {
+          "count": 500,
+          "base": 170.382,
+          "split": 165.452,
+          "improved": 500,
+          "worse": 0
+        }
+      },
+      "elfs": [
+        "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+        "1dde63e39b8e0efd3dac35bdda601c458f30bfac3bc84750b30e12d0f9c76a12"
+      ]
+    },
+    {
+      "seed": 40504,
+      "inputs": "399e6b41301455683ffc90682576426a6a0be9459040b7d38ecb33760fc4e128",
+      "groups": {
+        "claim_short": {
+          "count": 500,
+          "base": 98.0,
+          "split": 98.0,
+          "improved": 0,
+          "worse": 0
+        },
+        "claim_long": {
+          "count": 500,
+          "base": 173.034,
+          "split": 168.194,
+          "improved": 500,
+          "worse": 0
+        },
+        "withdraw_short": {
+          "count": 500,
+          "base": 95.0,
+          "split": 95.0,
+          "improved": 0,
+          "worse": 0
+        },
+        "withdraw_long": {
+          "count": 500,
+          "base": 170.276,
+          "split": 165.402,
+          "improved": 500,
+          "worse": 0
+        }
+      },
+      "elfs": [
+        "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+        "1dde63e39b8e0efd3dac35bdda601c458f30bfac3bc84750b30e12d0f9c76a12"
+      ]
+    }
+  ]
+}

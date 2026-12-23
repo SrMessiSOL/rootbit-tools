@@ -1,0 +1,38 @@
+{
+  "seed": 40501,
+  "inputs": "fe7dbaedf5621d334dd04822ff6d8fdf1f582cf2b0f2c1c85620aa3b9f6380d2",
+  "groups": {
+    "claim_short": {
+      "count": 500,
+      "base": 98.0,
+      "split": 98.0,
+      "improved": 0,
+      "worse": 0
+    },
+    "claim_long": {
+      "count": 500,
+      "base": 172.926,
+      "split": 173.926,
+      "improved": 0,
+      "worse": 500
+    },
+    "withdraw_short": {
+      "count": 500,
+      "base": 95.0,
+      "split": 95.0,
+      "improved": 0,
+      "worse": 0
+    },
+    "withdraw_long": {
+      "count": 500,
+      "base": 170.526,
+      "split": 179.394,
+      "improved": 261,
+      "worse": 239
+    }
+  },
+  "elfs": [
+    "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+    "ad2caccb565d857b064ef4c979b743a03e5d72b044c845f0a6fbfa226ed8bc10"
+  ]
+}
