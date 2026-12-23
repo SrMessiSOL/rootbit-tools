@@ -1,0 +1,25 @@
+name: Publish verified Rootbit wheel
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency: rootbit-pypi
+jobs:
+  publish:
+    if: github.repository == 'SrMessiSOL/rootbit-tools' && github.ref == 'refs/heads/main' && github.actor == 'SrMessiSOL'
+    runs-on: ubuntu-24.04
+    environment: pypi
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - name: Fetch the exact reviewed wheel without checking out any code
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          wheel=rootbit_solana-3.7.1-py3-none-any.whl
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 -o "$wheel" "https://github.com/SrMessiSOL/rootbit-tools/releases/download/dx-v1.1/$wheel"
+          echo "073fe3f092142356c294190d5ccad3b6e9f979e24aed5c3b55cb2f8ecc27779c  $wheel" | sha256sum -c -
+      - name: Publish via PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
