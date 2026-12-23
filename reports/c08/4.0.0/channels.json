@@ -1,0 +1,12 @@
+{
+  "repositories": {
+    "rootbit": "fdb0087ef4365a396e550215db443188def74143",
+    "rootbit-dev": "4238011c7e32a4922df309674d36c92acb06b314",
+    "rootbit-tools": "8cd901838207b2b9f94cba523917ac97d9954cfa"
+  },
+  "pypi": "3.7.3",
+  "release": "v3.7.3",
+  "wheel": "61888b9520187e9b197e7826af21c5f5b4e3123d92a8491fa39a6a65920a3d6a",
+  "editor": "vscode-v3.7.2",
+  "vsix": "dae258e994c69f1eb8456702b31a2ce81b69503ee49c5cbf3ca95d3c762011bb"
+}

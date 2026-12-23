@@ -25,7 +25,7 @@ La matriz local registra versiones de componentes independientes. El compilador 
 - [C05 cerrado para las regresiones históricas](reports/c05/verified/README.md). bands40 recupera ambas operaciones con prioridad. Pierde en 72 casos de frontera. reuse40 conserva el orden y evita esas pérdidas frente a dev6. Regresión 82/82. Perfiles experimentales separados.
 - C06 cerrado con el [control reproducible](reports/c06/control/README.md). 106,72 CU, 5.984 bytes y 13/14. O04 conserva los objetivos pendientes.
 - C07 completó las [pruebas locales de CPI y Token-2022](reports/c07/four/README.md) con Rootbit, C, Rust y Pinocchio. Las referencias son de los mantenedores. La publicación continúa pendiente por decisión del fundador.
-- C08 tiene una [revisión de RC1](reports/c08/rc1/README.md). La preparación de 4.0.0 continúa localmente. La publicación exige otra decisión.
+- C08 cuenta con la [revisión final de 4.0.0](reports/c08/4.0.0/README.md) y el [historial de RC1](reports/c08/rc1/README.md). Quedan pendientes la coordinación de los canales y la autorización de publicación.
 
 ## Cambios del plan
 
