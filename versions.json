@@ -1,0 +1,8 @@
+{
+  "compiler": "4.0.0.dev6",
+  "dx": "1.3",
+  "vsix": "3.8.0",
+  "abi": "rootbit-abi-1",
+  "abi_draft": 2,
+  "channel": "local-preview"
+}

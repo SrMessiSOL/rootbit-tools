@@ -24,6 +24,7 @@ def pack(name, files):
 
 
 def main():
+    versions = json.loads((ROOT/'versions.json').read_text())
     subprocess.run([sys.executable,'-ISB','tools/package.py'],cwd=ROOT,check=True)
     version = json.loads((ROOT/'editor/package.json').read_bytes())['version']
     vsix = 'rootbit-'+version+'.vsix'
@@ -58,7 +59,9 @@ def main():
     for name in ('classic', 'fees', 'mint', 'burn', 'custody_classic', 'custody_fees', 'epoch_fee'):
         path = 'verified/tokens/'+name+'.root'
         files[path] = path
-    kit = pack('rootbit-dx-1.3.zip',files)
+    files['versions.json']='versions.json'
+    kit = pack('rootbit-dx-'+versions['dx']+'.zip',files)
+    subprocess.run([sys.executable,'-ISB','tools/check_versions.py'],cwd=ROOT,check=True)
     artifacts = [kit,DIST/'rootbit',DIST/vsix,*extras]
     (DIST/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in artifacts))
 
