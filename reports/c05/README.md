@@ -24,4 +24,4 @@ Use the C04 offline environment, set an absolute CARGO_TARGET_DIR in an empty di
     python3 -B tools/compare_c05.py "$runner" base.so split.so
     python3 -B tools/identity_c05.py "$runner" base.so split.so
 
-C05 stays open. Next steps include eliminating the extra slot, addressing the slower inputs on representative withdrawals and proving a reusable lowering outside the pinned finance program.
+The follow-up [profile evaluation](verified/README.md) supersedes this initial experiment.

@@ -18,7 +18,7 @@ Este documento fija el alcance aprobado por el fundador. El orden de las ocho fa
 - [x] C02 Estabilizar la semántica, tipos y errores del lenguaje. Documentar la IR binaria, su versión, compatibilidad y vectores de prueba. | reports/c02/README.md
 - [x] C03 Congelar ABI 1.0 con esquema, validador, clientes y pruebas independientes de interoperabilidad. Distinguir paridad de bytes, ejecución y estado. | reports/c03/README.md
 - [x] C04 Completar la verificación pendiente del divisor y las rutas financieras, uniendo modelos, instrucciones, invariantes y supuestos. Documentar cobertura y límites. | reports/c04/README.md
-- [ ] C05 Separar las optimizaciones de Claim y Remove Liquidity, resolver regresiones conocidas y generalizar los pases fuera del programa financiero fijado.
+- [x] C05 Separar las optimizaciones de Claim y Remove Liquidity, resolver regresiones conocidas y generalizar los pases fuera del programa financiero fijado. | reports/c05/verified/README.md
 - [ ] C06 Consolidar benchmarks reproducibles. Medir un único ELF inferior a 6.000 bytes, media inferior a 100 CU y 14/14 victorias estrictas con 100.000 casos nuevos por operación, 12 participantes, hashes y resultados por entrada. Comparar la misma semántica y validar la referencia de Crust.
 - [ ] C07 Extender las pruebas CPI y Token-2022 a implementaciones externas comparables. Publicar metodología, cobertura y límites de las comparaciones por separado.
 - [ ] C08 Cerrar sin regresiones funcionales conocidas, con 100 % de builds oficiales reproducibles y versiones públicas coherentes. Preparar revisión, notas, recuperación y publicación autorizada de la versión estable.
