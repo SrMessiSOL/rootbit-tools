@@ -11,6 +11,13 @@ from rb import legacy, project, registry, client
 import sys
 
 def main():
+    if sys.argv[1:2] == ["diagnose"]:
+        from rb.diagnostics import diagnose
+        parser = argparse.ArgumentParser(prog="rootbit diagnose")
+        parser.add_argument("path", type=Path)
+        issue = diagnose(parser.parse_args(sys.argv[2:]).path)
+        print(json.dumps([] if issue is None else [issue]))
+        raise SystemExit(int(issue is not None))
     if sys.argv[1:2]==["claim"]:
         from rb.activity import claim
         return claim(sys.argv[2:])
