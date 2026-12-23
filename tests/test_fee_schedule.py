@@ -45,3 +45,12 @@ class Schedule(unittest.TestCase):
             for side in ('before','after'):
                 self.assertTrue(report[side]['token_balance_checks'])
                 self.assertEqual(report[side]['pda_sequence_checked'],name.startswith('custody'))
+
+    @unittest.skipUnless(find_spec('z3'), 'requires verifier')
+    def test_epoch_obligations(self):
+        from rb.epoch39 import validate
+        blob = encode((SAMPLES/'epoch_fee.root').read_text())
+        image = Compiler(Program(blob)).build()[0]
+        self.assertTrue(validate(image).startswith('proved'))
+        with self.assertRaises(ValueError):
+            validate(image[:-1])

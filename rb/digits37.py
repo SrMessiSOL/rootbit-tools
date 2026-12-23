@@ -227,6 +227,9 @@ def lower(c,binary):
                     if getattr(c,"finance38",False):
                         from .finance38 import compact as compact38
                         a=compact38(a)
+                        if getattr(c,"finance39",False):
+                            from .finance39 import lower as compact39
+                            a=compact39(a)
                 elif getattr(c,"lean37",False) or getattr(c,"speed37",False):
                     from .lean37 import lower
                     a=lower(a, size=getattr(c,"lean37",False))
