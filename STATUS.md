@@ -22,6 +22,7 @@ La matriz local registra versiones de componentes independientes. El compilador 
 
 - [C03 cerrado localmente](reports/c03/README.md). ABI nativa 1.0, regresión 76/76 y 24 ejecuciones verificadas en LiteSVM.
 - C04 y C05 siguen abiertos. El [informe dev6](reports/4.0-dev6/README.md) limita las afirmaciones de equivalencia y muestra una regresión de Remove Liquidity.
+- [C04 en curso](reports/c04/README.md). Normalización del divisor verificada bajo condiciones de entrada explícitas. Queda enlazar las rutas completas.
 - C06 sigue abierto. El candidato midió 106,96 CU, 5.992 bytes y 13/14 contra la referencia disponible. Falta reproducir el ELF de Crust de 9.952 bytes.
 - C07 sigue abierto. Las siete [cargas de CPI](reports/4.0-dev6/cpi.csv) corresponden a Rootbit.
 - C08 requiere evidencia de toda la distribución, revisión y decisión del fundador.
