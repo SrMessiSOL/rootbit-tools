@@ -12,6 +12,10 @@ Este documento fija el alcance aprobado por el fundador. El orden de las ocho fa
 4. Conservar el registro de avances en [STATUS.md](STATUS.md). En cada entrega informar qué cambió, qué se probó, qué falta y cuál es el próximo criterio. Las tareas ajenas al plan quedan en espera. Los cambios de alcance, orden, umbrales o excepciones requieren decisión explícita del fundador registrada con motivo y consecuencias.
 5. Seguridad, correcciones que preserven la integridad de los resultados y recuperación de fallos tienen prioridad. Mantener aislamiento, firmas, revisión y aprobación del responsable. Pasar un control local no autoriza publicar, fusionar, desplegar ni firmar transacciones.
 
+## Decisión de secuencia dentro de 4.0
+
+El fundador indicó continuar el roadmap y dejar para más adelante las metas pendientes de rendimiento. El [control de C06](reports/c06/control/README.md) permite iniciar C07 dentro de 4.0. Se conserva C06 abierto con sus umbrales y la reproducción pendiente de Crust. Esta decisión no autoriza cerrar 4.0, publicar ni fusionar cambios.
+
 ## 4.0 · Consolidación y estabilidad
 
 - [x] C01 Definir una fuente canónica y una matriz de versiones entre los repositorios, CLI, PyPI, VSIX, SDK, web y ejemplos. Verificar artefactos reconstruibles y guía de migración. | reports/c01/README.md
