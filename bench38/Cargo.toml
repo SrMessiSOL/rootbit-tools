@@ -22,3 +22,7 @@ debug = 0
 [[bin]]
 name="tokenbench38"
 path="src/main.rs"
+
+[[bin]]
+name="token-matrix"
+path="c07/token_matrix.rs"

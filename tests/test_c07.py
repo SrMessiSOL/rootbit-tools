@@ -38,3 +38,20 @@ class TokenComparison(unittest.TestCase):
             c.write_text(data.replace(',255,',',254,'))
             with self.assertRaises(ValueError):
                 summarize(folder,StringIO())
+
+    def test_rejection_evidence(self):
+        from bench38.c07_four import matrix,FOUR,SIDES
+        for side in SIDES:
+            matrix(FOUR,side)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            name='root-matrix.csv'
+            (folder/name).write_bytes((FOUR/name).read_bytes())
+            path=folder/'root-rejections.txt'
+            lines=(FOUR/path.name).read_text().splitlines(True)
+            for bad in (lines[:-1],lines+[lines[0]],
+                        [lines[0].replace('InstructionError(0','InstructionError(1'),*lines[1:]],
+                        ['epoch_old,decimals,InstructionError(0, ProgramFailedToComplete)\n',*lines[1:]]):
+                path.write_text(''.join(bad))
+                with self.assertRaises(ValueError):
+                    matrix(folder,'root')

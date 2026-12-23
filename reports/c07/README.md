@@ -74,3 +74,7 @@ Full offline discovery passed 89/89 tests. The new tests include an incomplete s
     python3 -B -m unittest discover -s tests
 
 Rootbit had the lower measured mean for all 224 workload and authority pairs. Swap ranged from 11,934 to 13,553 CU for Rootbit and 13,325 to 20,825 CU for this C reference. The difference between means increased from 1,391 CU at bump 255 to 7,272 CU at bump 250. The latter group has only one authority.
+
+## Rust and Pinocchio follow-up
+
+The [four-way report](four/README.md) extends these measurements with two additional maintainer-built references, repeated builds, a matched authority sweep and Token-2022 state and rollback checks. The methodology is ready for review. No report was published.

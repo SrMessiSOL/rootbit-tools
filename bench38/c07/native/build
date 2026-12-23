@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+for name in swap stake repay fill epoch_fee custody_fees; do
+  cargo build --offline --locked --release --target sbpf-solana-solana --features "$1,$name"
+  llvm-objcopy --strip-all "$CARGO_TARGET_DIR/sbpf-solana-solana/release/cpi_reference.so" "$2/$name.root.so"
+done
