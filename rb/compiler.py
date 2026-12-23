@@ -344,7 +344,7 @@ class Compiler(Assembler):
                 from .division import emit
                 emit(self,node,env,depth)
                 return
-            if name.removesuffix("_compat") in ("has_extension","extension_u8","extension_u64"):
+            if name.removesuffix("_compat") in ("has_extension","extension_u8","extension_u16","extension_u64"):
                 tlv.emit(self,node)
                 return
             check(name in self.p.functions, f"unknown function '{name}'")

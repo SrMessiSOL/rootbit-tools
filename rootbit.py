@@ -70,6 +70,7 @@ def main():
     parser.add_argument("--lean37",action="store_true",help="experimental smaller compact37 finance kernel")
     parser.add_argument("--speed37",action="store_true",help="compact37 with power and fee optimizations only")
     parser.add_argument("--balanced37",action="store_true",help="share finance37 tails and normalize wide ratios")
+    parser.add_argument("--finance38",action="store_true",help="compact paired financial quotients with standard entry checks")
     parser.add_argument("--bounded37",action="store_true",help="range-checked shared finance37 lowering")
     parser.add_argument("--shared37",action="store_true",help="share the compact finance37 short quotient")
     parser.add_argument("--zero-entry37",action="store_true",help="experimental finance37 only, requires zeroed r0 at invocation")
@@ -101,6 +102,8 @@ def main():
         parser.error("--manifest needs build --emit so")
     if (args.program is not None or args.network) and not (cmd=="verify" and args.program and args.network):
         parser.error("use verify --program ID --network NETWORK")
+    if args.finance38:
+        args.balanced37 = args.finance37 = args.compact_errors = True
     if sum((args.speed37,args.lean37,args.balanced37)) > 1:
         parser.error("choose one of --speed37, --lean37 or --balanced37")
     args.compact37 |= args.lean37 or args.speed37 or args.balanced37
@@ -170,6 +173,7 @@ def main():
             compiler.lean37=args.lean37
             compiler.speed37=args.speed37
             compiler.balanced37=args.balanced37
+            compiler.finance38=args.finance38
             args.bounded37 |= args.compact37
             compiler.bounded37=args.bounded37
             args.shared37 |= args.bounded37

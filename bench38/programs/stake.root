@@ -1,0 +1,42 @@
+program stake
+input tag:u64 n:u64 minimum:u64
+account a signer
+account s mut owned kind:u64 authority:pubkey value:u64 custody:pubkey recipient:pubkey
+account c mut token
+account e mut token
+account d mut token
+account f mut token
+callee spl "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+pda s = ["vault", a.key]
+require tag == 1
+require s.kind == 43
+require s.authority == a.key
+require s.custody == c.key
+require s.recipient == d.key
+require c.authority == s.key
+require d.authority == s.key
+require e.authority == a.key
+require f.authority == a.key
+require c.mint == e.mint
+require d.mint == f.mint
+require c.mint != d.mint
+let v = s.value
+let x = c.balance
+let y = d.balance
+require n > 0
+require n <= 1000000
+require v > 0
+require v <= 1000000
+require x > 0
+require x <= 1000000
+require y > 0
+require y <= 1000000
+let q = n*v/x
+require q > 0
+require q >= minimum
+require q <= y
+require f.balance + q >= q
+s.value = v+q
+invoke(spl, [write(e),write(c),sign(a)], [u8(3),u64(n)])
+invoke(spl, [write(d),write(f),sign(s)], [u8(3),u64(q)])
+accept

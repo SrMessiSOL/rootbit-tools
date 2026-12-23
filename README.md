@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 3.8.0.dev1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 3.8.0.dev2. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -107,6 +107,6 @@ The examples in verified/tokens use positional arguments. Amounts are base units
 | solana.token2022_mint_checked | Token-2022 mint and wallet | mint.root |
 | solana.token2022_burn_checked | Token-2022 mint and wallet | burn.root |
 
-Pin the callee with solana.token_program or solana.token2022_program. The checked fee helper requires the caller to supply the expected fee. The token program checks its current fee configuration. The preview does not calculate epoch fees, model hooks or support all extensions.
+Pin the callee with solana.token_program or solana.token2022_program. The checked fee helper requires the caller to supply the expected fee. The token program checks its current fee configuration. The epoch_fee.root example selects the older or newer schedule using clock.epoch and computes a capped, rounded fee. It requires the supported transfer fee extensions and excludes transfer hooks. The custody examples use a PDA signer. See [runtime measurements and proof boundaries](reports/3.8-dev2/README.md).
 
 Run `rootbit verify verified/tokens/fees.root` with the verification extra. The SMT report includes a per-mint equation for successful modeled token paths. Balance changes plus newly withheld fees equal changes to modeled mint supply. It assumes distinct accounts, valid layouts and successful token CPIs. Paths containing custom interfaces omit this check. This does not prove that the external program will accept the transfer or that an arbitrary executable matches the IR.

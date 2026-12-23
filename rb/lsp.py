@@ -30,7 +30,7 @@ def completions(text, prefix):
             if words[:2]==['account',root]:
                 fields.update(META)
                 if {'token','token2022'} & set(words):fields.update(TOKEN_FIELDS)
-                if 'clockvar' in words:fields.update(['slot','unix_timestamp'])
+                if 'clockvar' in words:fields.update(['slot','epoch','unix_timestamp'])
                 if 'mint2022' in words:fields.update(['supply','decimals'])
                 members=dict(w.split(':',1) for w in words[2:] if ':' in w)
             if words[0]=='input':

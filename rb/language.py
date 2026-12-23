@@ -130,7 +130,7 @@ class Program:
                 a.flags.add(flag)
             if "clockvar" in a.flags:
                 check(not tail and a.flags=={"clockvar"},"clockvar is read only")
-                a.fields={"slot":(88,"u64"),"unix_timestamp":(120,"u64")}
+                a.fields={"slot":(88,"u64"),"epoch":(104,"u64"),"unix_timestamp":(120,"u64")}
                 a.size=40
             elif "mint2022" in a.flags:
                 check(not tail and a.flags<={"mint2022","mut"},"invalid mint layout")

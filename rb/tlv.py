@@ -11,7 +11,7 @@ ScaledUiAmount Pausable PausableAccount""".split()
 ACCOUNT={2,5,7,8,11,13,15,17,27}
 
 def emit(c,node):
-    width={"has_extension":0,"extension_u8":1,"extension_u64":8}[node.func.id.removesuffix("_compat")]
+    width={"has_extension":0,"extension_u8":1,"extension_u16":2,"extension_u64":8}[node.func.id.removesuffix("_compat")]
     compatible = node.func.id.endswith("_compat")
     check(not node.keywords and len(node.args)==(3 if width else 2),"invalid extension query")
     acc,name=node.args[:2]

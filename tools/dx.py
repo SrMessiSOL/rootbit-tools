@@ -55,7 +55,7 @@ def main():
     for asset in ('rootbit.lua','zed/extension.toml','zed/languages/rootbit/config.toml',
                   'zed/languages/rootbit/highlights.scm','linguist/candidates.py','linguist/snapshot.py'):
         files['dx/'+asset]='dx/'+asset
-    for name in ('classic', 'fees', 'mint', 'burn'):
+    for name in ('classic', 'fees', 'mint', 'burn', 'custody_classic', 'custody_fees', 'epoch_fee'):
         path = 'verified/tokens/'+name+'.root'
         files[path] = path
     kit = pack('rootbit-dx-1.3.zip',files)

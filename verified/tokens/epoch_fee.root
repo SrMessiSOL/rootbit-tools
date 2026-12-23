@@ -1,0 +1,25 @@
+program epoch_fee
+input quantity:u64 precision:u8
+account payer signer
+account asset mint2022
+account vault mut token2022
+account receiver mut token2022
+account clock clockvar
+solana.token2022_program(spl)
+require has_extension(asset,TransferFeeConfig) == 1
+require has_extension(receiver,TransferFeeAmount) == 1
+require has_extension(asset,TransferHook) == 0
+let activation = extension_u64(asset,TransferFeeConfig,90)
+var cap = extension_u64(asset,TransferFeeConfig,80)
+var rate = extension_u16(asset,TransferFeeConfig,88)
+if clock.epoch >= activation
+cap = extension_u64(asset,TransferFeeConfig,98)
+rate = extension_u16(asset,TransferFeeConfig,106)
+end
+require rate <= 10000
+var charge = (quantity / 10000) * rate + ((quantity % 10000) * rate + 9999) / 10000
+if charge > cap
+charge = cap
+end
+solana.token2022_transfer_checked(spl,vault,asset,receiver,payer,quantity,precision,charge)
+accept
