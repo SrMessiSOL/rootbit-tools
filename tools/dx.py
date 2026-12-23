@@ -32,6 +32,9 @@ def main():
         'protocols/rootbit-abi-1/README.md','dx/linguist/README.md','dx/linguist/languages.yml')}
     files.update({'rootbit':'dist/rootbit',vsix:'dist/'+vsix})
     files['rootbit.cmd']='dx/rootbit.cmd'
+    for name in ("SHA256SUMS","schema.json","check.py","check.mjs","transfer.root","transfer.idl.json","vectors.json","vault.root","execute.rs","Cargo.toml","Cargo.lock","replay.py"):
+        path = "protocols/rootbit-abi-1/" + name
+        files[path] = path
     extras = []
     for project in ('amounts','bounded'):
         base = 'dx/starters/'+project+'/'

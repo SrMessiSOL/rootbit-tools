@@ -1,4 +1,5 @@
 """Check local DX archives without loading the packaged compiler or extension."""
+import hashlib
 from configparser import ConfigParser
 from io import BytesIO
 import json
@@ -33,7 +34,11 @@ def verify(root):
         require(kit.read('versions.json') == versions, 'embedded matrix')
         require(kit.read('dx/README.md') == docs, 'kit documentation')
         abi = kit.read(f'protocols/{v["abi"]}/README.md').decode()
-        require(abi.startswith(f'# {v["abi"]} ·') and f'\nDraft {v["abi_draft"]} ' in abi, 'ABI')
+        require(abi.startswith(f'# {v["abi"]} ·') and f'\nVersion {v["abi_version"]} ' in abi, 'ABI')
+        directory = "protocols/" + v["abi"] + "/"
+        for line in kit.read(directory+"SHA256SUMS").decode().splitlines():
+            digest, name = line.split()
+            require(hashlib.sha256(kit.read(directory+name)).hexdigest()==digest, "ABI "+name)
         app = kit.read('rootbit')
         require(app == (dist/'rootbit').read_bytes(), 'CLI')
         with ZipFile(BytesIO(app)) as archive:
