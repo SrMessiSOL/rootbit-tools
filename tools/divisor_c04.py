@@ -19,7 +19,14 @@ M = B**2
 
 
 def theorem(name,domain,claim):
-    solver = z.Solver()
+    # Terminal paths use only fixed-width values. Isolate their bit-blasting
+    # from the order of earlier integer proofs in the regression process.
+    if name.startswith('terminal '):
+        ctx = z.Context()
+        solver = z.SolverFor('QF_BV',ctx=ctx)
+        domain,claim = domain.translate(ctx),claim.translate(ctx)
+    else:
+        solver = z.Solver()
     solver.set(timeout=10000)
     solver.add(domain,z.Not(claim))
     status = solver.check()

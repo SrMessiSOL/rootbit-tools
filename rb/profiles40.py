@@ -16,6 +16,12 @@ SEARCH = tuple(f'grid-{mask:02x}' for mask in range(256))
 
 
 def policy(name):
+    if name == "balanced-bands40":
+        return 0xd7 | 1024 | 2048 | 4096
+    if name == "bands40":
+        return 0xd7 | 1024 | 2048
+    if name == "reuse40":
+        return 0xd7 | 1024
     if name == "claim-only40":
         return 0xd7 | 512  # Guard scaling with the operation selector.
     if name == "claim40":

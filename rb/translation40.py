@@ -36,6 +36,30 @@ def validate(blob, binary):
     # values is allowed before the second call.
     scale=[(183,2,0,-1),(63,2,0,0),(47,32,0,0),(47,41,0,0)]
     scaled=False
+    from .scaleproof40 import LEAF, prove as scale_proof
+    reuse = False
+    # Match the entire short/long split including both control edges. Reduce
+    # it to the old branch only after proving the reciprocal threshold.
+    for i in range(len(code)-24):
+        if code[i:i+3] != scale[:2]+[(165,2,12,1<<22)]:
+            continue
+        check(i>0 and not reuse and code[i-1][0]==121,'unexpected reciprocal entry')
+        j=i+15
+        bands=code[j]==(21,2,3,1)
+        guard=[(21,2,3,1),(53,2,2,1<<16)] if bands else [(21,2,2,1)]
+        end=j+len(guard)+2
+        check(code[j:end]==guard+scale[2:],'scale guard drift')
+        check(code[end:end+5]==[(191,146,0,0),(191,99,0,0),(191,6,0,0),
+                                 (191,4,0,0),(183,5,0,0)],'invalid live registers')
+        check(end+11<len(code) and code[end+5][:2]==code[end+11][:2]==(133,16) and
+              code[end+6]==(123,1,104,0) and code[end+7][:2]==(173,112) and
+              code[end+8:end+11]==[(191,146,0,0),(191,131,0,0),(191,100,0,0)],
+              'unexpected scaled uses')
+        check(all(not (i<pc+1+off<end and pc+1+off>=j and pc!=i+2)
+                  for pc,(op,_,off,_) in enumerate(code) if op%8==5 and op not in (133,149)
+                  and not j<=pc<end),'foreign scale entry')
+        reuse=(i,j,end)
+        scale_proof()
     counts = {}
     for selector in (2,6):
         a,b,c,d,e,f,g,h,i = z.Ints('a b c d e f g h i')
@@ -56,7 +80,13 @@ def validate(blob, binary):
                 op,pair,off,k = code[pc]
                 dest,src = pair&15,pair>>4
                 pc += 1
-                if code[pc-1:pc+3]==scale:
+                if reuse and pc-1==reuse[0]:
+                    prove(path,z.And(r[0]>0,r[0]<2**64,r[9]>=0,r[9]<=r[0]))
+                    pending.append((reuse[2],r.copy(),writes.copy(),z.And(path,r[0]>=2**42)))
+                    path=z.And(path,r[0]<2**42)
+                    scaled=True
+                    pc+=2
+                elif code[pc-1:pc+3]==scale:
                     check(code[pc+3:pc+8]==[(191,146,0,0),(191,99,0,0),(191,6,0,0),
                                              (191,4,0,0),(183,5,0,0)]
                           and code[pc+9:pc+14]==[(123,1,104,0),code[pc+10],
@@ -109,7 +139,8 @@ def validate(blob, binary):
                         r.pop(2,None)
                         path=z.And(path,r[5]>=0)
                     else:
-                        check(sha256(text[start:start+109*8]).hexdigest()==WIDE,'unknown ratio leaf')
+                        check(sha256(text[start:start+109*8]).hexdigest()==WIDE or
+                              (reuse and sha256(text[start:start+105*8]).hexdigest()==LEAF),'unknown ratio leaf')
                         prove(path,z.And(r[4]>0,r[2]<=r[4],r[5]==0))
                         r[0]=floor(r[2],r[3],r[4])
                         for j in (2,3,4):

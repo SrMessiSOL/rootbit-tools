@@ -27,9 +27,15 @@ def pair(c, normalize, mask=0):
 
     # Both arms establish 0 <= a <= D, D > 0. Thus both quotients fit.
     c.mark('pair40')
-    c.mov(2,0)
-    c.emit(0x77,2,imm=42,text='r2 >>= 42')
-    c.branch('!=',2,0,'long40')
+    reuse = bool(mask & 1024)
+    if reuse:
+        check(normalize,'reused scale needs normalization')
+        from .scale40 import MID, reciprocal
+        reciprocal(c,0,2,'long40')
+    else:
+        c.mov(2,0)
+        c.emit(0x77,2,imm=42,text='r2 >>= 42')
+        c.branch('!=',2,0,'long40')
     c.mov(3,9)
     c.emit(0x77,3,imm=21,text='r3 >>= 21')
     c.mov(4,9)
@@ -58,10 +64,17 @@ def pair(c, normalize, mask=0):
             # r4 still holds the original selector on the long edge.
             c.branch("==",4,6,"unscaledWithdraw40")
         # Scale once for both products. a*scale <= D*scale <= MAX.
-        c.const(2,-1)
-        c.alu('/',2,0,reg=True)
+        if reuse:
+            c.branch('==',2,1,'scaleDone40')
+            if mask & 2048:
+                c.branch('>=',2,MID,'scaleDone40')
+        else:
+            c.const(2,-1)
+            c.alu('/',2,0,reg=True)
         c.alu('*',0,2,reg=True)
         c.alu('*',9,2,reg=True)
+        if reuse:
+            c.mark('scaleDone40')
         if mask & 512:
             c.mark('unscaledWithdraw40')
     c.mov(2,9)
@@ -139,3 +152,32 @@ def radix22(c):
     c.emit(0x67,6,imm=22,text='r6 <<= 22')
     c.alu('+',0,6,reg=True)
     c.emit(0x95,text='exit')
+
+
+def prioritize(a):
+    # After vault and op>7, partition the remaining unsigned domain 0..7.
+    start=29
+    check(a.insns[start-1][:3]==(37,4,0) and a.insns[start-1][4]==7, 'selector partition')
+    old=a.insns[start:start+4]
+    check([(x[0],x[1],x[4]) for x in old]==[(37,4,4),(37,4,2),(21,4,1),(21,4,0)],'selector layout')
+    w=a.labels['withdraw40']
+    wallet=a.labels[old[2][3]]
+    swap=a.labels[old[1][3]]
+    check(w==40 and a.insns[w][:5]==(85,4,0,'other57',6) and
+          w<wallet<swap and a.insns[wallet-1][0]==a.insns[swap-1][0]==5,
+          'terminal layout')
+    order=(list(range(start))+[None]*5+list(range(wallet,swap))+list(range(start+4,w))
+           +list(range(w+1,wallet))+list(range(swap,len(a.insns))))
+    pos={v:k for k,v in enumerate(order) if v is not None}
+    pos[w]=pos[w+1]
+    pos[len(a.insns)]=len(order)
+    a.labels={name:pos[j] for name,j in a.labels.items()}
+    a.repeat_bounds={pos[j]:n for j,n in a.repeat_bounds.items()}
+    a.labels['claimEntry40']=pos[start+4]
+    from .sbpf import Assembler
+    dispatch=Assembler()
+    for op,k,name in [('==',6,'withdraw40'),('==',2,'claimEntry40'),('>',4,'other57'),
+                      ('>',2,old[1][3]),('==',0,'error_1')]:
+        dispatch.branch(op,4,k,name)
+    a.insns=[a.insns[j] if j is not None else dispatch.insns[i-start] for i,j in enumerate(order)]
+    a.insns[start-1],a.insns[start]=a.insns[start],a.insns[start-1]

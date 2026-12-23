@@ -80,7 +80,7 @@ def main():
     parser.add_argument("--finance38",action="store_true",help="compact paired financial quotients with standard entry checks")
     parser.add_argument("--finance39",action="store_true",help="verified compact financial profile (requires Z3)")
     from rb.profiles40 import ALL as finance_profiles, SEARCH
-    parser.add_argument("--finance40", choices=finance_profiles+SEARCH+('grid-15p','grid-d5w','range40','flow40','native40','blocks40','claim40','claim-only40','compact44'), metavar='PROFILE', help="4.0 ratio backend for the finance suite (requires Z3)")
+    parser.add_argument("--finance40", choices=finance_profiles+SEARCH+('grid-15p','grid-d5w','range40','flow40','native40','blocks40','claim40','claim-only40','reuse40','bands40','balanced-bands40','compact44'), metavar='PROFILE', help="4.0 ratio backend for the finance suite (requires Z3)")
     parser.add_argument("--bounded37",action="store_true",help="range-checked shared finance37 lowering")
     parser.add_argument("--shared37",action="store_true",help="share the compact finance37 short quotient")
     parser.add_argument("--zero-entry37",action="store_true",help="experimental finance37 only, requires zeroed r0 at invocation")
@@ -91,6 +91,7 @@ def main():
     parser.add_argument("--inline-power",action="store_true",help="experimental v3.6 inline fixed-point accumulator (implies --range-opt)")
     parser.add_argument("--range-opt",action="store_true",help="experimental spill promotion for fused builds")
     parser.add_argument("--fused",action="store_true",help="use quotient scaling and fused register allocation")
+    parser.add_argument("--ratio40",action="store_true",help="optimize bounded literal ratios and normalized division")
     parser.add_argument("--no-specialize",action="store_true",help="disable bounded ratio and dispatch specializations")
     parser.add_argument("--short-power",action=argparse.BooleanOptionalAction,default=None,help="exit scaled powers when the remaining factor rounds to zero")
     parser.add_argument("--equivalence",action="store_true",help="prove linked scalar branches and settlement kernels before and after late optimization")
@@ -108,6 +109,8 @@ def main():
     parser.add_argument("--program",help="compare a verified rebuild with a deployed program")
     parser.add_argument("--network",choices=("mainnet-beta","devnet"))
     args = parser.parse_args(sys.argv[2:] if cmd else sys.argv[1:])
+    if args.ratio40 and args.finance40:
+        parser.error("choose --ratio40 or --finance40")
     if args.manifest and (cmd!="build" or args.emit!="so"):
         parser.error("--manifest needs build --emit so")
     if (args.program is not None or args.network) and not (cmd=="verify" and args.program and args.network):
@@ -179,6 +182,7 @@ def main():
             compiler.compact_errors=args.compact_errors
             if args.fast_returns is not None:compiler.fast_returns=args.fast_returns
             if args.no_specialize:compiler.specialize=False
+            compiler.ratio40=args.ratio40
             compiler.bounded_ratios=args.bounded_ratios
             if args.zero_entry37 and not args.finance37:raise ValueError("zero-entry37 requires finance37")
             if args.digits37 and (args.finance_opt or args.finance_next or args.finance_trim or args.finance_compact or args.finance37):raise ValueError("digits37 needs generic lowering")

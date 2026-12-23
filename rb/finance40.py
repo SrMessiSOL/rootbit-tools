@@ -120,7 +120,7 @@ def overflow_guard(a):
 def lower(a, profile):
     mask = policy(profile)
     ranged = profile == 'range40'
-    blocks = profile in ('blocks40','claim40','claim-only40','compact44')
+    blocks = profile in ('blocks40','claim40','claim-only40','reuse40','bands40','balanced-bands40','compact44')
     fees = profile != 'compact44'
     flow = blocks or profile in ('flow40','native40')
     native = profile == 'native40'
@@ -147,6 +147,9 @@ def lower(a, profile):
         elif profile.endswith(('-shift','-radix')):
             from .paired40 import shift_normalize
             patches.append(('wide37','ready37',shift_normalize))
+        if mask & 2048:
+            from .scale40 import corrected_digits
+            patches.append(("ready37","bad_ratio",corrected_digits))
         patches.extend(paired_patches(a, profile.startswith('scaled'),mask))
     elif profile != 'speed':
         patches.append((overflow_guard(a),'wide37',lambda c: route(c,profile=='split')))
@@ -161,6 +164,9 @@ def lower(a, profile):
         if blocks:
             from .blocks40 import lower as blocks_lower
             blocks_lower(c,fees)
+    if mask & 2048 and not mask & 4096:
+        from .paired40 import prioritize
+        prioritize(c)
     if native:
         # Keep native division adjacent to the overflow guard. The old
         # high-limb and sign tests apply only when the high limb is nonzero.
