@@ -50,3 +50,19 @@ class Stable(Candidate):
         target, = [line for line in lines if line.startswith('- [') and line[6:10] == 'O04 ']
         for threshold in ('9.952', '6.000', '100 CU', '14/14', 'sin empates', '100.000', '12 participantes'):
             self.assertIn(threshold, target)
+
+
+class WorkflowReview(unittest.TestCase):
+    def test_reject_unrelated_changes(self):
+        from tools.review_400 import workflow
+        original = (ROOT/'.github/workflows/publish-pypi.yml').read_bytes()
+        old = json.loads((Stable.evidence/'channels.json').read_bytes())['wheel']
+        new, = [row.split()[0] for row in (Stable.evidence/'SHA256SUMS').read_text().splitlines()
+                if row.endswith('.whl')]
+        candidate = original.replace(b'3.7.3', b'4.0.0').replace(old.encode(), new.encode())
+        workflow(candidate, new, old)
+        for invalid in (candidate.replace(b'workflow_dispatch:', b'push:'),
+                        candidate.replace(new.encode(), b'0'*64),
+                        candidate.replace(b'v4.0.0/', b'v3.7.3/')):
+            with self.assertRaises(ValueError):
+                workflow(invalid, new, old)

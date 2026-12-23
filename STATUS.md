@@ -27,6 +27,11 @@ La matriz local registra versiones de componentes independientes. El compilador 
 - C07 completó las [pruebas locales de CPI y Token-2022](reports/c07/four/README.md) con Rootbit, C, Rust y Pinocchio. Las referencias son de los mantenedores. La publicación continúa pendiente por decisión del fundador.
 - C08 cuenta con la [revisión final de 4.0.0](reports/c08/4.0.0/README.md) y el [historial de RC1](reports/c08/rc1/README.md). Quedan pendientes la coordinación de los canales y la autorización de publicación.
 
+## Preparación de la distribución
+
+- C07 · [Borrador público separado](reports/c07/public.md) con las siete mediciones, el alcance y los límites. La tabla se contrasta con los registros archivados.
+- C08 · [Orden de publicación y revisión local](reports/c08/4.0.0/launch.md). La rama local release/pypi-4.0.0 conserva el disparo manual. No se ejecutó el workflow. El paquete firmado sigue congelado.
+
 ## Cambios del plan
 
 2026-12-23 · El fundador pidió trasladar los objetivos pendientes de C06 para priorizar la preparación de la versión estable. [O04](ROADMAP.md) exige la reproducción de Crust y conserva los umbrales en la fase 4.4. C07 y C08 mantienen sus requisitos de publicación.
