@@ -1,6 +1,6 @@
 # Rootbit · Estado de ejecución
 
-**Hito activo 4.0 — Consolidación.** Tarea activa C02. Ningún hito está cerrado. La versión experimental 4.0.0.dev6 sigue en desarrollo. Las casillas indican criterios completos con evidencia y no reflejan un porcentaje de trabajo.
+**Hito activo 4.0 — Consolidación.** Tarea activa C03. Ningún hito está cerrado. La versión experimental 4.0.0.dev6 sigue en desarrollo. Las casillas indican criterios completos con evidencia y no reflejan un porcentaje de trabajo.
 
 ## C01 · Fuentes y versiones
 
@@ -16,11 +16,11 @@
 La matriz local registra versiones de componentes independientes. El compilador sigue definiendo la versión del wheel mediante rb.__version__. El empaquetado valida que el contenido de la CLI, las guías, la extensión y el kit corresponda a esta matriz. El ABI sigue en borrador.
 [Reproducción local y ensayo de migración](reports/consolidation/README.md). Dos exportaciones limpias coincidieron en los ocho hashes. El proyecto de prueba compiló, pasó su prueba y se verificó con Z3.
 
-[C01 cerrado localmente](reports/c01/README.md). La fuente de integración es SrMessiSOL/rootbit. El candidato permanece separado hasta revisión. [C02 en curso](reports/c02/README.md). Tres vectores históricos de IR 6.1 y pruebas de errores de formato. Faltan semántica, tipos y diagnósticos.
+[C01 cerrado localmente](reports/c01/README.md). La fuente de integración es SrMessiSOL/rootbit. El candidato permanece separado hasta revisión. [C02 cerrado localmente](reports/c02/README.md). Perfil predeterminado, diagnóstico estable y formatos RB 05 y 6.1. Regresión 74 de 74.
 
 ## Evidencia y bloqueos
 
-- C02 y C03 siguen abiertos hasta resolver diferencias de especificación, completar los archivos referenciados por el ABI y verificar la interoperabilidad.
+- C03 sigue abierto hasta resolver diferencias de especificación, completar los archivos referenciados por el ABI y verificar la interoperabilidad.
 - C04 y C05 siguen abiertos. El [informe dev6](reports/4.0-dev6/README.md) limita las afirmaciones de equivalencia y muestra una regresión de Remove Liquidity.
 - C06 sigue abierto. El candidato midió 106,96 CU, 5.992 bytes y 13/14 contra la referencia disponible. Falta reproducir el ELF de Crust de 9.952 bytes.
 - C07 sigue abierto. Las siete [cargas de CPI](reports/4.0-dev6/cpi.csv) corresponden a Rootbit.
