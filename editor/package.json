@@ -1,8 +1,8 @@
 {
   "name": "rootbit-language",
   "displayName": "Rootbit Language",
-  "publisher": "rootbit-local",
-  "description": "Rootbit syntax highlighting and live diagnostics and completion via the Rootbit language server.",
+  "publisher": "rootbit",
+  "description": "Syntax highlighting, snippets and language server integration for Rootbit programs on Solana.",
   "version": "3.7.2",
   "engines": {
     "vscode": "^1.85.0"
@@ -56,5 +56,23 @@
         "path": "./snippets.json"
       }
     ]
-  }
+  },
+  "license": "MIT",
+  "homepage": "https://rootbit.org/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SrMessiSOL/rootbit-tools.git",
+    "directory": "editor"
+  },
+  "bugs": {
+    "url": "https://github.com/SrMessiSOL/rootbit/issues"
+  },
+  "keywords": [
+    "rootbit",
+    "solana",
+    "sbpf"
+  ],
+  "extensionKind": [
+    "workspace"
+  ]
 }

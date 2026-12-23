@@ -1,0 +1,34 @@
+name: Package Rootbit Language with Microsoft vsce
+on:
+  push:
+    branches: [release/vsce-3.7.2]
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'SrMessiSOL/rootbit-tools' && github.actor == 'SrMessiSOL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: editor
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Package reviewed sources
+        working-directory: editor
+        run: |
+          set -euo pipefail
+          pkg=@vscode/vsce@4.1.1
+          test "$(npm view "$pkg" dist.integrity)" = 'sha512-JYw4KtAmePIik4F+sGZo8GAfX6IApSQTBhXb28ivfmbzUoojfJHL9mupjV0E/cckzSdrxdu4jUCj8tKDddV5kQ=='
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/vsce" --no-audit --no-fund "$pkg"
+          "$RUNNER_TEMP/vsce/node_modules/.bin/vsce" package --no-dependencies --out "$RUNNER_TEMP/rootbit-language-3.7.2.vsix"
+          sha256sum "$RUNNER_TEMP/rootbit-language-3.7.2.vsix"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rootbit-language-vsce
+          path: ${{ runner.temp }}/rootbit-language-3.7.2.vsix
+          if-no-files-found: error
+          retention-days: 7
