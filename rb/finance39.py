@@ -6,7 +6,21 @@ from .sbpf import Assembler, elf
 from .vault38 import validate
 
 
-def lower(a, *, inline_fees=False):
+def fee_split(c, src, dst, suffix):
+    # Above 10M, floor((n-10M)/10)+2.5M = floor(n/10)+1.5M.
+    c.mov(dst,src)
+    c.branch('<=',dst,10000000,'low_'+suffix)
+    c.alu('/',dst,10)
+    c.alu('+',dst,1500000)
+    c.jump('end_'+suffix)
+    c.mark('low_'+suffix)
+    c.alu('/',dst,2)
+    c.branch('<=',dst,2500000,'end_'+suffix)
+    c.const(dst,2500000)
+    c.mark('end_'+suffix)
+
+
+def lower(a, *, inline_fees=False, affine=False, single=False, zero_power=False):
     check(sha256(elf(a.encode_linked()[0])).hexdigest() ==
           'adbcc9a99f268d5729c836012c919f541703b5289dacf9cd4cb4ab2512109267',
           'unsupported finance39 layout')
@@ -14,6 +28,26 @@ def lower(a, *, inline_fees=False):
     pos = {}
     for pc, ins in enumerate(a.insns):
         pos[pc] = len(out.insns)
+        if zero_power and pc == 177:
+            # k=0 gives exactly 10^18 before rescaling. r3 still holds b.
+            out.branch("==",4,0,"L57")
+        if single and 663 <= pc <= 667:
+            # After the overflow guard hi < denominator. A zero upper
+            # limb allows native division for both rounding modes.
+            if pc == 663:
+                out.branch('==',2,0,'native40')
+                out.insns.append(ins)
+                out.branch('<',2,9,'bounded_short',reg=True)
+                out.jump('wide37')
+                out.mark('native40')
+                out.insns.extend(a.insns[666:668])
+            continue
+        if inline_fees and affine and (213 <= pc <= 221 or 345 <= pc <= 353):
+            if pc == 213:
+                fee_split(out,0,9,'schedule')
+            elif pc == 345:
+                fee_split(out,5,4,'swap')
+            continue
         if inline_fees and (213 <= pc <= 221 or pc == 225 or 345 <= pc <= 353):
             out.insns.append(ins)
         elif pc == 73:
@@ -94,7 +128,11 @@ def lower(a, *, inline_fees=False):
     out.labels.update({n: pos[i] for n, i in a.labels.items()})
     out.repeat_bounds = {pos[i]: v for i, v in a.repeat_bounds.items()}
     out.labels.update(amount39=pos[429], reserves39=pos[412])
-    if not inline_fees:
+    if not inline_fees and affine:
+        out.mark('split39')
+        fee_split(out,5,4,'shared')
+        out.emit(0x95,text='exit')
+    elif not inline_fees:
         out.mark('split39')
         out.insns.extend(a.insns[345:347])
         out.branch('<=', 4, 2500000, 'extra39')

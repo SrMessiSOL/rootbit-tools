@@ -3,7 +3,7 @@ from .ratio import call
 from .language import check
 
 
-def pair(c, normalize):
+def pair(c, normalize, mask=0):
     # Claim: denominator b, multiplier a, numerators d and b-c.
     c.branch('==',0,0,'error_1')
     c.branch('>',9,0,'error_1',reg=True)
@@ -32,6 +32,10 @@ def pair(c, normalize):
     call(c,'shortFloor37')
     c.store(1,104,5)
     c.branch('<',5,7,'error_1',reg=True)
+    if mask & 4:
+        # A zero second numerator still has to meet the withdrawal minimum.
+        c.const(5,0)
+        c.branch('==',8,0,'minimum40')
     c.mov(6,8)
     call(c,'shortFloor37')
     c.jump('minimum40')
@@ -51,6 +55,9 @@ def pair(c, normalize):
     call(c,'ratio')
     c.store(1,104,0)
     c.branch('<',0,7,'error_1',reg=True)
+    if mask & 8:
+        # ratio returns r5 == 0 on a successful floor quotient.
+        c.branch('==',8,0,'minimum40')
     c.mov(2,9)
     c.mov(3,8)
     c.mov(4,6)
@@ -66,13 +73,13 @@ def pair(c, normalize):
     c.jump('clear37_120')
 
 
-def patches(a, normalize):
+def patches(a, normalize, mask=0):
     # Discover the Claim entry from the selector guard rather than a PC.
     joins = [name for name,i in a.labels.items() if i and
              a.insns[i-1][:4] == (0x15,4,0,'error_1') and
              a.insns[i-1][4] == 0 and i < a.labels['withdraw37']]
     check(len(joins)==1,'ambiguous claim entry')
-    return [(joins[0],'other57',lambda c:pair(c,normalize)),
+    return [(joins[0],'other57',lambda c:pair(c,normalize,mask)),
             ('large6','purchase37',lambda c:None)]
 
 

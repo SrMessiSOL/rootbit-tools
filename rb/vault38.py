@@ -16,9 +16,17 @@ def validate(binary):
     for j in range(4):
         data[48+8*j]=data[10480+8*j]=z.Int('owner'+str(j))
     outputs,checks,regs={},[],{}
+    groups = dict(loader=0, inputs=0, dispatch=0, guards=0, subtract=0, stores=0, result=0)
     pc=0
     for steps in range(1,100):
         op,pair,offset,k=code[pc]
+        if pc<20:
+            group='loader'
+        else:
+            group={0x79:'inputs',0x15:'dispatch',0xad:'guards',0x1f:'subtract',
+                   0x7a:'stores',0x7b:'stores',0xb7:'result',0x95:'result'}.get(op)
+            check(group is not None,'unexpected vault instruction class')
+        groups[group]+=1
         d,s=pair&15,pair>>4
         pc+=1
         if op in (0x79,0x71):
@@ -60,5 +68,5 @@ def validate(binary):
         solver.add(x>=0,x<1<<64)
     solver.add(z.Or(valid!=z.And(*checks),z.And(valid,z.Not(stored))))
     check(solver.check()==z.unsat,'vault equivalence failed or inconclusive')
-    return dict(status='proved',selector=10,success_instructions=steps,
+    return dict(status='proved',selector=10,success_instructions=steps, instruction_counts=groups,
                 scope='Valid single-account loader image, arbitrary u64 inputs, guards, six writes and explicit success')

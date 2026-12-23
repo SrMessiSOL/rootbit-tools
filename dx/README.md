@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.0.0.dev2. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.0.0.dev3. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -119,14 +119,15 @@ Build the fixed financial suite with Z3 installed.
 
 The profile checks the exact 3.8 layout before rewriting it. It prioritizes ELF size and keeps the explicit success return. Compare the [measured tradeoffs](reports/3.9-dev1/README.md) before selecting it. The [joint replay proposal](bench38/REPLAY.md) includes portable signed-settlement fixtures and a reader for the pinned shared finance receipt.
 
-## 4.0 experimental division backend
+## 4.0 experimental finance compiler
 
-Use the canonical financial program and a Python environment with Z3 installed.
+Use the canonical financial source and an interpreter with Z3 installed.
 
-    python3 rootbit.py --finance40 paired-fast bench38/finance.root -o candidate.so
+    python3 rootbit.py --finance40 grid-15p bench38/finance.root -o candidate.so
+    python3 -m rb.translation40 bench38/finance.root candidate.so
     python3 rootbit.py build verified/tokens/epoch_fee.root -o epoch.so
     python3 -m rb.epoch40 epoch.so
 
-The selector measures twelve variants. The default compiler remains unchanged. In this experiment paired-fast was the fastest training candidate below 6,000 bytes. The 4.0 pass locates blocks by labels and instruction shape. Earlier passes still require pinned layouts. The epoch verifier is limited to the pinned program and the successful SPL transfer model.
+The 64-profile search varies fee splitting, paired division, zero exits and single-word division. The additional grid-15p variant skips fixed-point exponentiation when there are zero periods. These profiles depend on the pinned finance layout. The translator checks specific paths under documented helper contracts. The epoch verifier covers the pinned example under a successful SPL transfer model.
 
-See the [measurement report](reports/4.0-dev2/README.md) and [joint replay format](bench38/REPLAY.md) for tradeoffs, reproducibility and limitations.
+See the [measurement report](reports/4.0-dev3/README.md) and [joint replay format](bench38/REPLAY.md) for the comparison scope.

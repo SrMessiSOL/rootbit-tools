@@ -1,7 +1,7 @@
 """Named-block lowering for the unsigned quotient in the finance backend."""
 from .sbpf import Assembler, elf
 from .language import check
-from .profiles40 import BASE, PAIRED
+from .profiles40 import BASE, PAIRED, SEARCH, policy
 from .ratio import call
 from .vault38 import validate
 
@@ -118,6 +118,9 @@ def overflow_guard(a):
 
 
 def lower(a, profile):
+    mask = policy(profile)
+    if profile in SEARCH or profile == 'grid-15p':
+        profile = 'scaled-shift' if mask & 2 else 'paired-shift'
     if profile == "paired-fast":
         profile = "paired-shift"
     paired = profile in PAIRED
@@ -133,7 +136,7 @@ def lower(a, profile):
         if profile.endswith(('-shift','-radix')):
             from .paired40 import shift_normalize
             patches.append(('wide37','ready37',shift_normalize))
-        patches.extend(paired_patches(a, profile.startswith('scaled')))
+        patches.extend(paired_patches(a, profile.startswith('scaled'),mask))
     elif profile != 'speed':
         patches.append((overflow_guard(a),'wide37',lambda c: route(c,profile=='split')))
     c = replace_blocks(a, patches)
