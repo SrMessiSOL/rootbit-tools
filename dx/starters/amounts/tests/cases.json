@@ -1,0 +1,4 @@
+[
+  {"inputs":{"amount":1000000001},"accounts":{"state":{"whole":0,"remainder":0}},"expect":{"state.whole":1,"state.remainder":1}},
+  {"inputs":{"amount":18446744073709551615},"accounts":{"state":{"whole":0,"remainder":0}},"expect":{"state.whole":18446744073,"state.remainder":709551615}}
+]

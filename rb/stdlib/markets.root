@@ -1,0 +1,4 @@
+# Constant product with 30 basis points of input fees. Floor output.
+fn quote30(reserve_in,reserve_out,quantity) = reserve_out * quantity * 9970 / (reserve_in * 10000 + quantity * 9970)
+fn rewards(staked,elapsed,period) = staked * elapsed / period
+fn proceeds(price,lots) = price * lots

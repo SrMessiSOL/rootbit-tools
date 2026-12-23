@@ -1,0 +1,15 @@
+program transfer
+input amount:u64
+account source signer mut owned balance:u64
+account destination mut owned balance:u64
+invariant source.balance + destination.balance == old(source.balance) + old(destination.balance)
+ensures signed(source) == 1
+ensures destination.balance == old(destination.balance) + amount
+require amount > 0
+require source.balance >= amount
+require destination.balance <= 18446744073709551615 - amount
+prove safe(destination.balance + amount) == 1
+prove safe(source.balance - amount) == 1
+source.balance = source.balance - amount
+destination.balance = destination.balance + amount
+accept

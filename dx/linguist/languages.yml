@@ -1,0 +1,7 @@
+Rootbit:
+  type: programming
+  color: "#19865f"
+  extensions:
+    - ".root"
+  tm_scope: source.rootbit
+  ace_mode: text

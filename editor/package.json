@@ -1,0 +1,60 @@
+{
+  "name": "rootbit-language",
+  "displayName": "Rootbit Language",
+  "publisher": "rootbit-local",
+  "description": "Rootbit syntax highlighting and live diagnostics and completion via the Rootbit language server.",
+  "version": "3.7.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:rootbit"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "rootbit",
+        "aliases": [
+          "Rootbit"
+        ],
+        "extensions": [
+          ".root"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rootbit",
+        "scopeName": "source.rootbit",
+        "path": "./rootbit.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Rootbit",
+      "properties": {
+        "rootbit.compiler": {
+          "type": "string",
+          "default": "rootbit",
+          "scope": "machine",
+          "description": "Path to a trusted Rootbit executable on this machine."
+        }
+      }
+    },
+    "snippets": [
+      {
+        "language": "rootbit",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

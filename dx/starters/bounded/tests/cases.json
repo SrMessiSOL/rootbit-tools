@@ -1,0 +1,15 @@
+[
+  {
+    "inputs": {
+      "amount": 21
+    },
+    "accounts": {
+      "state": {
+        "value": 41
+      }
+    },
+    "expect": {
+      "state.value": 42
+    }
+  }
+]

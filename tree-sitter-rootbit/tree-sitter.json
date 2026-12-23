@@ -1,0 +1,12 @@
+{
+  "grammars": [{
+    "name": "rootbit",
+    "camelcase": "Rootbit",
+    "scope": "source.rootbit",
+    "path": ".",
+    "file-types": ["root"],
+    "highlights": "queries/highlights.scm"
+  }],
+  "metadata": {"version": "1.0.0", "license": "MIT", "description": "Rootbit structural editor grammar"},
+  "bindings": {"c": true}
+}

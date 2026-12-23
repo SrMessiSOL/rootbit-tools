@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rootbit · Playground</title>
+<style>
+*{box-sizing:border-box}body{background:#0d161b;color:#ecf1e9;font:15px system-ui;margin:0}main{max-width:1500px;margin:auto;padding:3vw}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #33464e}b{font:700 22px monospace;letter-spacing:-1px}em{color:#b6fa82;font-style:normal}small,footer{color:#aac0ca}h1{font:500 clamp(24px,3vw,42px) system-ui;letter-spacing:-1px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{min-width:0;background:#142229;border:1px solid #33464e;border-radius:12px;overflow:hidden}nav{padding:14px 18px;background:#1b2d35}button,select{font:600 14px system-ui;border:0;padding:9px 15px;border-radius:6px;cursor:pointer}button{background:#b6fa82;color:#13210c}button:disabled{opacity:.45}select{background:#293e48;color:white}pre,textarea{display:block;overflow:auto;width:100%;height:52vh;line-height:1.65;background:transparent;color:#dbf9f6;padding:18px;border:none;margin:0;font:14px/1.7 monospace;white-space:pre;resize:none}pre{color:#c2d4dc}footer{padding-top:20px}#status{font:14px monospace;color:#b6fa82}#status.bad{color:#ffa382}@media(max-width:760px){section{grid-template-columns:1fr}pre,textarea{height:37vh}}
+</style>
+<main><header><b><em>◈</em> rootbit <small> / DX 1.1</small></b><small>LOCAL PLAYGROUND &nbsp; · &nbsp; sBPFv3</small></header>
+<h1>From source to Solana bytecode</h1>
+<section><article><nav><select id="example" aria-label="Example"><option value="bounded">Bounded quote</option><option value="counter">Counter</option><option value="fees">Fee range</option></select><button id="build">Compile ↗</button></nav>
+<textarea aria-label="Rootbit source" id="src" wrap="off" spellcheck="false">program bounded
+input amount:u64
+account state mut signer owned quote:u64
+
+require amount &lt;= 1000000
+prove amount * 997 &lt;= 997000000
+
+state.quote = amount * 997
+accept</textarea></article>
+<article><nav><select aria-label="Output" id="tab"><option value="assembly">Assembly</option><option value="profile">Cost profile</option><option value="interface">Interface</option><option value="sdk">JavaScript SDK</option></select><button id="save" disabled>Save ELF ↓</button></nav><pre id="out"></pre></article></section>
+<footer><span id="status" role="status"></span><small>Compile only · No wallet or network deployment · Ctrl/⌘ + Enter</small></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+let compiled,version=0;
+const examples={bounded:$('src').value,counter:"program counter\ninput amount:u64\naccount state signer mut owned value:u64\nrequire amount > 0\nstate.value = state.value + amount\naccept\n",fees:"program fees\ntype Bps = u64 0..10000\ninput requested:u64\naccount config mut owned fee:Bps\nlet rate:Bps = Bps(requested)\nconfig.fee = rate\naccept\n"};
+$('example').onchange=()=>{ $('src').value=examples[$('example').value]; build(); };
+
+function show(){if(compiled){const v=compiled[$('tab').value];$('out').textContent=typeof v==='string'?v:JSON.stringify(v,null,2)}}
+function reset(){version++;compiled=null;$('save').disabled=true;$('out').textContent='';$('status').className='';$('status').textContent='Source changed'}
+async function build(){
+ reset();const n=version;$('status').textContent='Compiling…';
+ try{
+ const r=await fetch('/compile',{method:'POST',headers:{'Content-Type':'text/plain'},body:$('src').value});
+ const v=await r.json();if(n!==version)return;if(!r.ok)throw Error(v.error||'Compilation failed');
+ compiled=v;show();$('save').disabled=false;$('status').textContent=atob(v.elf).length+' bytes · '+v.profile.stack_bytes+' stack bytes · ≤ '+v.profile.max_instructions+' local instructions';
+ }catch(e){if(n!==version)return;$('status').className='bad';$('status').textContent='Compile error';$('out').textContent=e.message}
+}
+$('save').onclick=()=>{if(!compiled)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(compiled.elf),x=>x.charCodeAt(0))]));a.download=compiled.interface.program+'.so';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('tab').onchange=show;$('build').onclick=build;$('src').oninput=reset;
+$('src').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();build()}};build();
+</script></html>

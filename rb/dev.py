@@ -1,0 +1,192 @@
+"""Offline instruction test runner, templates and read-only devnet tooling."""
+import argparse,base64,json,operator,pkgutil,struct,sys
+from pathlib import Path
+from . import ir, project, registry
+from .compiler import Compiler
+from .language import Program,check,SIZES
+from .sbpf import LOAD, STORE, ALU, JUMPS
+
+MASK=2**64-1
+OPS=dict(zip(('+','-','*','/','%','&','|','^'),(operator.add,operator.sub,operator.mul,operator.floordiv,operator.mod,operator.and_,operator.or_,operator.xor)))
+CMP=dict(zip(('==','!=','>','>=','<','<='),(operator.eq,operator.ne,operator.gt,operator.ge,operator.lt,operator.le)))
+ARITH={ALU[k]:v for k,v in OPS.items()}
+ARITH.update({0x67:operator.lshift,0x77:operator.rshift})
+BRANCH={JUMPS[k]:v for k,v in CMP.items()}
+BRANCH[0x45] = operator.and_  # JSET branches on a nonzero bit intersection.
+READ={v:k for k,v in LOAD.items()}
+WRITE={v:k for k,v in STORE.items()}
+
+def fields(buf,start,layout,data):
+    check(set(data)==set(layout),'missing or extra fields')
+    for name,(offset,kind) in layout.items():
+        size=SIZES[kind]
+        x=data[name]
+        check(type(x)==int and 0<=x<1<<(8*size),'field out of range')
+        buf[start+offset:start+offset+size]=x.to_bytes(size,'little')
+
+def simulate(c,binary,case,step=False,trace_limit=100000):
+    p=c.p
+    check(not p.pdas and not any(w[0]=='invoke' for _,w in p.body),'use LiteSVM for syscalls')
+    buf=bytearray(len(p.accounts).to_bytes(8,'little'))
+    positions={}
+    for i,(k,a) in enumerate(p.accounts.items()):
+        check((a.size is not None or not a.fields) and a.flags<={'mut','owned','signer'},'expected fixed data accounts')
+        capacity = a.size if a.size is not None else 0
+        pos=len(buf)
+        positions[k]=pos
+        buf.extend(bytes(10336+8*((capacity+7)//8)))
+        buf[pos:pos+3]=bytes([255,int('signer' in a.flags and k not in case.get('unsigned',[])),int('mut' in a.flags)])
+        buf[pos+8:pos+40]=(i+1).to_bytes(32,'little')
+        buf[pos+80:pos+88]=capacity.to_bytes(8,'little')
+        if bool(a.fields):
+            fields(buf,pos,a.fields,case['accounts'][k])
+    buf.extend(p.input_size.to_bytes(8,'little'))
+    pos=len(buf)
+    buf.extend(bytes(p.input_size+32))
+    fields(buf,pos,p.inputs,case.get('inputs',{}))
+    buf.extend(bytes(4096))
+    r=[0]*11
+    r[10]=len(buf)
+    code=list(struct.iter_unpack('<BBhi',binary[120:]))
+    labels=dict((i,k) for k,i in c.sections)
+    counts={}
+    pc=0
+    frames=[]
+    trace=[]
+    for _ in range(100000):
+        check(0<=pc<len(code),'invalid pc')
+        op,ds,off,imm=code[pc]
+        d,s=ds&15,ds>>4
+        label=labels[max(x for x in labels if x<=pc)]
+        counts[label]=counts.get(label,0)+1
+        if step and len(trace)<trace_limit:trace.append(dict(pc=pc,section=label,registers=r.copy(),instruction=c.insns[pc][-1]))
+        pc+=1
+        rhs=r[s] if op&8 else imm&MASK
+        kind=op&~8
+        if op==0x85 and s==1:
+            frames.append((pc,r[6:10]))
+            pc+=imm
+            continue
+        if op==0x95:
+            if not frames:break
+            pc,r[6:10]=frames.pop()
+            continue
+        if op==0xbc:r[d]=r[s]&0xffffffff
+        elif op==0xc5:
+            if (r[d] ^ (1<<63)) < (rhs ^ (1<<63)):pc+=off
+        elif op==0xbf:r[d]=r[s]
+        elif op==0xb7:r[d]=imm&MASK
+        elif op==0x18:
+            r[d]=(imm&0xffffffff)|((code[pc][3]&0xffffffff)<<32)
+            pc+=1
+        elif op==5:pc+=off
+        elif op in READ or op in WRITE or op in (0x72,0x7a):
+            width=READ.get(op,WRITE.get(op,1 if op==0x72 else 8))
+            at=r[s if op in READ else d]+off
+            check(0<=at<=len(buf)-width,'out of bounds')
+            if op in READ:r[d]=int.from_bytes(buf[at:at+width],'little')
+            else:buf[at:at+width]=((r[s] if op in WRITE else imm)&MASK).to_bytes(8,'little')[:width]
+        elif kind in ARITH:r[d]=ARITH[kind](r[d],rhs)&MASK
+        elif kind in BRANCH:
+            if BRANCH[kind](r[d],rhs):pc+=off
+        else:raise ValueError('unsupported opcode '+hex(op))
+    else:raise ValueError('step limit')
+    wanted = case.get('status', 0)
+    check(type(wanted) is int, "integer status required")
+    check(r[0]==wanted,f"expected {wanted}, got {r[0]}")
+    actual={}
+    for k,a in p.accounts.items():
+        for field,(off,typ) in a.fields.items():
+            start=positions[k]+off
+            actual[k+'.'+field]=case['accounts'][k][field] if r[0] else int.from_bytes(buf[start:start+SIZES[typ]],'little')
+    for k,v in case.get('expect',{}).items():check(actual[k]==v,'wrong state '+k)
+    total=sum(counts.values())
+    check(total<=case.get('max_local_cu',100000),'CU budget exceeded')
+    return dict(status=r[0],state=actual,local_cu=total,by_section=counts,steps=trace)
+
+def packages(restore,base):
+    root=Path.cwd()
+    deps=project.lock(root)
+    for name,h in deps.items():
+        path=project.local(root,'vendor/'+h+'.root')
+        if not path.exists() and restore:
+            data=registry.fetch(base,name+'.root' if base=='builtin' else h+'.root')
+            check(project.validate(data)==h,'digest mismatch')
+            path.parent.mkdir(exist_ok=True)
+            with path.open('xb') as f:f.write(data)
+        check(project.validate(project.read(path))==h,'invalid vendor file')
+    print(json.dumps(deps))
+
+def devnet(tx):
+    from urllib.request import Request,urlopen
+    body=dict(jsonrpc='2.0',id=1,method='getVersion',params=[])
+    if tx:
+        raw=base64.b64decode(project.read(tx).strip(),validate=True)
+        check(0<len(raw)<=1232,'invalid transaction size')
+        body.update(method='simulateTransaction',params=[base64.b64encode(raw).decode(),
+                    dict(encoding='base64',sigVerify=False,replaceRecentBlockhash=True)])
+    req=Request('https://api.devnet.solana.com',json.dumps(body).encode(),{'Content-Type':'application/json'})
+    with urlopen(req,timeout=15) as f:result=json.load(f)
+    check('result' in result,str(result))
+    print(json.dumps(result['result'],indent=2))
+    if tx:check(result['result']['value']['err'] is None,'simulation failed')
+
+def run(argv):
+    parser=argparse.ArgumentParser(prog='rootbit')
+    sub=parser.add_subparsers(dest='cmd',required=True)
+    for name in ('test','debug'):
+        p=sub.add_parser(name)
+        p.add_argument('source',type=Path)
+        p.add_argument('cases',type=Path)
+        if name=='debug':
+            p.add_argument('--line',type=int)
+            p.add_argument('--case',type=int)
+            p.add_argument('--compact-errors',action='store_true')
+    p=sub.add_parser('trace')
+    p.add_argument('source',type=Path)
+    p.add_argument('elf',type=Path)
+    p.add_argument('registers',type=Path)
+    p.add_argument('--line',type=int)
+    p=sub.add_parser('template')
+    p.add_argument('name',choices='counter transfer swap stake repay fill vault escrow'.split())
+    p.add_argument('folder',type=Path)
+    sub.add_parser('devnet').add_argument('--simulate',type=Path)
+    for name in ('restore','audit-deps'):sub.add_parser(name).add_argument('--registry',default='builtin')
+    a=parser.parse_args(argv)
+    if a.cmd=='devnet':return devnet(a.simulate)
+    if a.cmd=='template':
+        src=pkgutil.get_data('rb','templates/'+a.name+'.root')
+        project.create(a.folder)
+        (a.folder/'src/main.root').write_bytes(src)
+        return
+    if a.cmd in ('restore','audit-deps'):return packages(a.cmd=='restore',a.registry)
+    if a.cmd=='trace':
+        c=Compiler(Program(ir.encode(project.source(a.source))))
+        binary,_=c.build()
+        check(a.elf.read_bytes()==binary,'trace requires matching original ELF')
+        data=a.registers.read_bytes()
+        check(len(data)>0 and len(data)%96==0,'invalid LiteSVM register trace')
+        labels={pc:name for name,pc in c.sections}
+        counts={}
+        for index,row in enumerate(struct.iter_unpack('<12Q',data)):
+            pc=row[-1]
+            check(pc<len(c.insns) and c.insns[pc][0]!=0,'invalid instruction offset')
+            label=labels[max(k for k in labels if k<=pc)]
+            counts[label]=counts.get(label,0)+1
+            if a.line is not None and label.startswith(f'line {a.line} '):
+                print(json.dumps(dict(step=index,pc=pc,registers=row[:-1],instruction=c.insns[pc][-1])))
+        print(json.dumps(dict(local_cu=sum(counts.values()),by_section=counts)))
+        return
+    cases=json.loads(project.read(a.cases))
+    check(isinstance(cases,list) and cases,'empty test suite')
+    c=Compiler(Program(ir.encode(project.source(a.source))))
+    c.compact_errors=getattr(a,'compact_errors',False)
+    binary,_=c.build()
+    index=getattr(a,'case',None)
+    check(index is None or 0<=index<len(cases),'case out of range')
+    for i,case in enumerate(cases):
+        if index is not None and i!=index:continue
+        result=simulate(c,binary,case,a.cmd=='debug')
+        if a.cmd=='debug' and a.line is not None:
+            result['steps']=[s for s in result['steps'] if s['section'].startswith(f'line {a.line} ')]
+        print(json.dumps(dict(case=i,**result)))

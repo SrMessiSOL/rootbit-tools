@@ -1,0 +1,4 @@
+enum Status Uninitialized Active Paused
+struct Observation price:u64 confidence:u64 updated:u64 active:u64
+struct Position collateral:u64 principal:u64 last_slot:u64
+struct Level price:u64 lots:u64

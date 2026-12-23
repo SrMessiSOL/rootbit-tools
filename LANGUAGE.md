@@ -1,0 +1,259 @@
+# Rootbit 3.7 language guide
+
+See [verification](verified/README.md) for invariant, ensures, old, safe and the verify command.
+Rootbit compiles trusted .root source into binary IR and direct sBPFv3 ELF. No interpreter or project runtime is deployed. See [binary architecture](BINARY.md).
+
+~~~text
+program accrue
+enum Kind Empty Portfolio
+struct Portfolio kind:Kind balances:u64[4]
+account state signer mut owned :Portfolio
+require state.kind == Kind.Portfolio
+for i in 0..4
+    state.balances[i] = state.balances[i] + 2
+done
+accept
+~~~
+
+## Layout and control flow
+
+Place program first, followed by declarations and then statements. u8, u64 and pubkey occupy 1, 8 and 32 bytes with packed little-endian integers. Structs describe flat named account or instruction layouts. A declaration such as input :Args or account state mut owned :Portfolio expands a previously declared struct. Enums assign zero-based u8 constants in order. Explicitly check allowed discriminants with require. Stored u8 values are not automatically restricted to declared variants.
+
+Arrays have fixed lengths from 1 through 64. Use constant indices or a loop index. for i in 0..4 repeats the body for 0, 1, 2 and 3. Loops are statically unrolled, at most 64 iterations and eight nested levels, with expansion and instruction limits. Use a var declared outside the loop for accumulators. Declarations in a repeated body can conflict. Recursive structs and while loops are unavailable. Numeric arrays also support a named runtime index as described below.
+
+### Checked data and functions in 2.4
+
+See [portfolio.root](examples/v24/portfolio.root) and its [test inputs](examples/v24/portfolio.json).
+
+```text
+error TooLarge = 200
+checked enum Side Buy Sell
+input index:u8 side:Side amount:u64
+account book mut owned amounts:u64[4] last:Side
+fn double(x)
+    require x <= 500 else TooLarge
+    let result = x * 2
+    return result
+end
+let credit:u64 = double(amount)
+book.amounts[index] = book.amounts[index] + credit
+book.last = side
+```
+
+- Declare errors before statements. A named error has the same status as its number. Compact builds merge failures into code 1.
+- Plain enums preserve the raw byte ABI. A checked enum adds entry and write checks for valid tags, including existing account data. Direct assignments between different checked domains are rejected. Arithmetic still operates on integers. Annotate locals with `let` or `var` and a type such as `u8`, `u64` or `Side`.
+- Use a named index on numeric arrays of 1 to 64 elements. Each dynamic access checks bounds and selects among statically expanded fields. Cost grows with array length. Inputs are read-only.
+- Call non-generic multiline numeric functions in assignments, including conversions like `Bps(add_bps(x, y))`, arithmetic expressions, `require` guards and `if` conditions. Short-circuit expressions are unsupported. Keep generic calls as the entire right side of an assignment. Arguments are evaluated once. Use straight-line local bindings, guards and a final return. Recursion and nested control flow are unsupported. Import a local module with `use math as m` and refer to its members with `m::double`.
+- Generate the IDL and clients from source to preserve names, enum information and array layouts. Lowered IR alone lacks this metadata. JavaScript and TypeScript clients reject duplicate keys. In Rust use `checked_metas` and `checked_encode` for validation. The program also checks account duplication at runtime.
+- The [playground](https://rootbit.org/playground.html) shows register values before each instruction for up to 4,096 local trace steps. LiteSVM measures execution separately.
+
+let binds an immutable number and var a mutable one. fn declarations are inline numeric expressions. Checked u64 operations reject overflow, underflow and division by zero. require accepts an optional else error number of at least 16. if, else and end form conditional blocks. Finish with accept.
+
+## Named errors (2.4)
+
+Declare a source-level error before executable statements. For example, use
+`error InvalidAmount = 100` and `require amount > 0 else InvalidAmount`.
+Names have a separate namespace in the error suffix. Each declared name and
+decimal code must be unique after expanding libraries. Codes range from 16
+through 2147483647. Explicit numeric errors remain supported.
+
+The compiler replaces names with numbers before binary IR encoding. The
+wire format and generated ELF stay the same as for numeric guards, including
+with `--compact-errors`. Clients still receive numbers. See the
+[deposit example](examples/v24/deposit.root).
+
+## Checked wide integers (1.7)
+
+The Python compiler accepts `u128` fields in packed inputs and accounts. A wide field occupies 16 little-endian bytes. The compiler lowers it to two u64 fields suffixed `__rb17lo` and `__rb17hi`, in that order. These names appear in generated clients, IR and local test fixtures. The prefix `__rb17` is reserved in wide programs.
+
+~~~text
+program prorata
+input amount:u64 shares:u64 supply:u64
+account state mut owned value:u128
+let product:u128 = amount * shares
+state.value = product / supply
+accept
+~~~
+
+A wide destination or explicit `let name:u128` promotes the complete expression to checked unsigned 128-bit arithmetic. Operands can be unsigned fields, locals or integer literals. Addition, subtraction, multiplication, division and remainder reject overflow, underflow and zero divisors. Write `state.small = narrow(product / supply)` for a scalar destination. Narrowing rejects a nonzero high word.
+
+The lowering targets ordinary sBPF instructions. Division and remainder use a bounded sBPF loop of at most 64 iterations with short paths for smaller operands. The two-u128 division fixture measures 1,136 bytes in 1.8, down from 84,160 in 1.7. Large expressions can hit the compiler instruction limit. Wide comparisons, mutable wide locals, direct wide contract syntax and the native C++ frontend are outside this subset. The ten-way study keeps its original scalar workloads. Run the separate [wide checks](compare/README.md#wide-arithmetic-checks) for these operators.
+
+## Compact errors
+
+Use `python3 rootbit.py --compact-errors file.root -o file.so` to map built-in failure codes below 16 to 1 and allow the fixed scalar backend to share terminal code. Explicit `require ... else 99` errors remain distinct. This changes the error ABI. Keep the default if clients rely on detailed diagnostics. Pass the same flag when verifying against a compact ELF.
+
+## Solana operations
+
+Account order follows declarations. signer, mut and owned check signature, write privilege and program ownership. Supplied accounts must be distinct. A pda declaration verifies a canonical address and retains the signer seeds for CPI. A callee pins an executable address. invoke uses read, write, sign or write_sign and explicitly encoded payloads. CPI and closure must terminate the path.
+
+* [create](examples/v08/create.root) uses the System Program, two writable signers (or eligible PDA signers), supplied funding and a bounded data size up to 10,240 bytes. It sets the owner to the current program. Supply adequate rent funding.
+* [init](examples/v08/init.root) takes a signed, writable, owned state with zero kind and sets every field in order. A nonzero kind prevents repeat initialization. Use a separate instruction after creation.
+* [close](examples/v08/close.root) requires a signed, writable, owned, fixed-size layout up to 4,096 bytes. It clears the data, length and owner and moves lamports to a distinct writable recipient with checked addition.
+* [transfer_checked](examples/v08/spl.root) and [Token-2022](examples/v08/spl22.root) validate source and destination token owners, initialized state, matching mint and authority. The selected token program checks mint decimals during CPI. The Token-2022 parser accepts the base account and extended accounts with account type 2. See [security limitations](SECURITY.md).
+
+## Local packages
+
+~~~sh
+rootbit new demo
+cd demo
+printf 'fn twice(x) = x + x\n' > math.root
+rootbit add math.root
+printf 'program demo\nuse math\naccount state signer mut owned amount:u64\nstate.amount = twice(state.amount)\naccept\n' > src/main.root
+rootbit deps
+rootbit check
+rootbit build
+rootbit build --emit asm
+~~~
+
+Commit Rootbit.json, Rootbit.lock and vendor. add snapshots a local file under its SHA-256 digest. Only fn, struct and enum declarations and comments are accepted. use imports pinned declarations at that line. Re-add to update the snapshot. rootbit remove math drops its lock entry. Explicit installs can use the bundled catalog, a local catalog or a pinned HTTPS package. There are no installation hooks or transitive resolution.
+
+## Account queries and compiler profiles in 3.7
+
+Both SPL account layouts expose full-width option tags. A token program can require `source.delegate_option == 0` without narrowing the tag. See [strict and compatibility extension queries](token22/README.md#query-modes-in-37) for truncation behavior.
+
+The generic `--digits37` flag optimizes eligible wide division. Use it separately from the specialized finance profiles. The [finance build guide](compare/V37.md) describes the exact source layout, compact errors, runtime assumptions and verification limits.
+
+## New in 0.9
+
+Use rootbit packages to list the bundled modules and rootbit install fixed@0.9.0 in a project to vendor one. Add use fixed after the program declaration. See [registry instructions](registry/README.md).
+
+An account declared with mint2022 exposes supply and decimals. has_extension(account, Name) tests a named extension. extension_u8 and extension_u64 take an additional constant byte offset inside its payload. A missing payload or out-of-bounds read rejects the instruction. [Token-2022 details](token22/README.md) include scope checks and the fee-bearing transfer example.
+
+account time clockvar checks the real Solana Clock sysvar key (`SysvarC1ock11111111111111111111111111111111`) and its layout, exposing time.slot. Two consecutive terminal classic SPL Transfer calls support atomic payment and PDA-signed delivery. The [reference protocols](protocols/README.md) show this restricted pattern.
+
+Clock accounts expose unix_timestamp as raw u64 bits. See protocols/pyth.root for a price validation example. Both `rootbit verify` (Z3) and `--equivalence` constrain a `clockvar` account's key to the canonical Clock sysvar address (matching the compiled entry check) and model `time.slot` and `time.unix_timestamp` as raw unsigned 64-bit bitvectors (`u64`). Because `unix_timestamp` is modeled as raw `u64` bits rather than signed `i64`, treat negative signed timestamps (`>= 2^63`) as invalid when interpreting external data or comparing deadlines.
+
+## Compile-time budget check
+
+Run python3 rootbit.py check integrated/swap.root --budget-cu 10000 --external-cu 4000. The compiler rejects a model exceeding the requested limit before writing the output. The model adds the static worst-case instruction count to the supplied total allowance for all syscalls and nested calls. Programs with syscalls require a positive allowance. This is an assumption supplied by the developer. Actual costs depend on runtime configuration and callee behavior. Measure real workloads separately.
+
+See [the 1.1 guide](V11.md) for prove, mint_to_checked, burn_checked, interface output and editor support. New statement tags require the 1.1 decoder.
+
+## Shared wide arithmetic (Python compiler, 1.9)
+
+For u64 inputs, use `muldiv(a,b,d)` to compute floor(a × b / d) with an exact 128-bit product and a checked u64 result. For example, `muldiv(5,3,2)` returns 7. `muldiv_up` rounds up to 8. `muldiv_strict` returns floor((a × b − 1) / d), rejecting a zero product. A zero divisor or out-of-range result fails the invocation. Eligible `narrow(a*b/d)` expressions with scalar operands use the same floor routine.
+
+`pow_scaled(base,exponent)` uses scale S = 10^18. It accepts 0 ≤ base ≤ S and 0 ≤ exponent ≤ 65535. Starting at S, process exponent bits from least significant to most significant, multiplying the accumulator by the current factor for set bits and squaring the factor between rounds. Each multiply or square divides by S and rounds down. Exponent zero returns S.
+
+## Named integer ranges in 2.5
+
+Define a range before its first use. Both endpoints are included. The base is `u8` or `u64`, and both decimal bounds must fit it. The storage layout matches the base integer.
+
+```text
+type Bps = u64 0..10000
+input requested:u64
+account config mut owned fee:Bps
+let rate:Bps = Bps(requested)
+config.fee = rate
+```
+
+Scalar inputs and existing account fields are checked on entry. Typed declarations and writes also validate their values. Assign a literal in range, a value of the same named type or an explicit conversion such as `Bps(rate + 1)` as the whole right side. Arithmetic results are ordinary integers. Conversion rejects invalid values without truncating them. An invalid runtime range returns status 13, or 1 in compact mode. Arrays of named ranges are unsupported. The IDL stores the bounds as decimal strings to keep full u64 precision in JavaScript.
+
+[Try the example](https://rootbit.org/playground.html#fees) · [Source](examples/v25/fees.root) · [Test cases](examples/v25/fees.json)
+
+## Generic layouts and matching in 2.6
+
+[Run the example](https://rootbit.org/playground.html#orders) or execute
+`python3 rootbit.py test examples/v26/orders.root examples/v26/orders.json`.
+
+```rootbit
+program orders
+checked enum Side Buy Sell
+struct Position amount:u64
+struct Pair<T> bid:T ask:T
+input side:Side size:u64
+account book mut owned :Pair<Position>
+match side
+case Side.Buy
+    book.bid.amount = size
+case _
+    book.ask.amount = size
+end
+accept
+```
+
+A product may have a single type parameter. Use a named argument such as
+`Pair<u64>` or `Pair<Position>`. Declare layouts before use. The compiler expands
+fields in declaration order without runtime type tags. In fixtures and the
+lowered interface, `book.bid.amount` becomes `book.bid__amount`. Layout expansion
+allows up to eight levels, forbids cycles and reserves double underscores
+in member names. Generic functions and dynamic containers are outside this subset.
+
+Match a single scalar name or field. Arms are tested in order and accept decimal
+integers or enum variants. End with a required `case _`. A checked enum rejects
+invalid input tags before matching. This release supports up to 32 arms including
+the fallback, with straight-line bodies. It does not infer exhaustiveness or
+destructure values. Pattern comparisons use numeric tags after lowering.
+
+### Build controls
+
+Optimized fixed-layout builds can inline wide arithmetic returns. Use
+`--no-fast-returns` to disable that pass and the following dispatch and zero-store
+passes. Use `--no-specialize` to disable bounded division, dispatch shortening
+and zero-store reuse. Both switches together with `--compact-errors` reproduce
+the previous financial ELF. `--budget-bytes 4096` rejects output over 4 KiB.
+
+## Generic functions and exhaustive matching in 2.7
+
+[Run orders](https://rootbit.org/playground.html#orders) or read [the source](examples/v27/orders.root).
+
+```rootbit
+fn add<T>(x:T, y:T) -> T
+    return x + y
+end
+match exhaustive side
+case Side.Buy
+    book.bid.amount = add<u64>(book.bid.amount, size)
+case Side.Sell
+    book.ask.amount = add<u64>(book.ask.amount, size)
+end
+```
+
+Specify one numeric type explicitly. Arguments and return values use the same type, u8 or u64. The compiler guards u8 boundaries while intermediate expressions use u64 arithmetic. Use calls as complete assignment expressions. An exhaustive match requires a checked enum input or account field, covers each declared variant exactly once and rejects a wildcard. Ordinary match retains its required fallback.
+
+## Paired ratios in 2.8
+
+Compile with `python3 rootbit.py --compact-errors --pair-ratios compare/full.root -o finance.so`. This enables live allocation and requires optimized compact code with fast returns. The pass only rewrites eligible terminal pairs of checked floor divisions. It can increase code size. See the [eligibility, measurements and proof scope](compare/PAIRED.md). Use `--live-alloc` alone with compact errors to retain the 2.7 finance lowering.
+
+## Solana library in 3.0
+
+These line-oriented calls lower to ordinary declarations and invocations before type checking. Arguments must be identifiers. No import, dependency download or external build step is needed.
+
+| Form | Expansion |
+|---|---|
+| `solana.custody_state(state)` | Writable owned account with kind and value as u64 and authority, custody and recipient as pubkeys, in the [template layout](rb/solana.py) |
+| `solana.token_program(spl)` | Callee pinned to the classic SPL Token program |
+| `solana.authority_pda(state, vault, authority)` | PDA with the literal ASCII domain vault and authority key. Domain length is limited to 32 bytes. |
+| `solana.token_transfer(spl, source, destination, authority, amount)` | Classic transfer CPI with writable token accounts, signing authority and u64 amount |
+
+Use the pinned callee declaration with this CPI. The program must separately enforce mint, ownership and authorization rules. See the [two projects](examples/v30/README.md).
+
+## Record arrays and default arguments in 3.4
+
+The [quotes example](examples/v34/quotes.root) uses a packed array of records and a reusable fee function.
+
+~~~text
+struct Quote amount:u64 fee:u64
+struct Book bids:Quote[2]
+input :Book
+account out mut owned first:u64 second:u64
+fn net(amount, fee=0)
+    require amount >= fee
+    return amount-fee
+end
+out.first = net(bids[0].amount)
+out.second = net(bids[1].amount,bids[1].fee)
+~~~
+
+Declare the element struct before the layout that embeds it. Record arrays hold 1 to 64 elements. Use a literal zero-based index. Each record expands in field order before the next begins. Here the 32-byte input has four u64 fields. The generated client sees `bids__0__amount`, `bids__0__fee`, `bids__1__amount` and `bids__1__fee`. Invalid indexed paths report the source line and the offending field.
+
+Scalar arithmetic operands, comparison operands and positional arguments containing multiline calls evaluate from left to right. A function runs its guards after evaluating its arguments. The first failure determines the status when using detailed errors. For example, if `valid(0)` rejects with status 6000, `x / y + valid(x)` fails with division status 11 at `x = y = 0`, while `valid(x) + x / y` fails with 6000. An unselected `if` branch runs neither its arithmetic nor its guards.
+
+Non-generic multiline functions accept trailing decimal u64 defaults. Calls supply positional arguments in order and can omit any suffix with defaults. Explicit and omitted defaults generate identical IR. Diagnostics identify invalid defaults and give the function name, expected argument range and actual count for arity errors. Function diagnostics count lines after layout expansion.
+
+## Finance verification in 3.5
+
+Compile the full example with `python3 rootbit.py --compact-errors --range-opt compare/full.root -o full.so`. The range profile is opt-in. It implies the fused arithmetic profile. Compact errors merge built-in failures, while explicit user error codes remain distinct.
+
+Run `python3 compare/proof34.py --range-opt` from the source checkout with the verification dependencies installed. The command checks all fourteen selectors against the compiled ELF and prints one JSON report. Read the [assumptions and replay instructions](compare/RANGE35.md) before interpreting the results.

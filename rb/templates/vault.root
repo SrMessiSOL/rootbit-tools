@@ -1,0 +1,25 @@
+program vault
+input tag:u64 amount:u64
+account authority signer
+solana.custody_state(state)
+account custody mut token
+account external mut token
+solana.token_program(spl)
+solana.authority_pda(state, vault, authority)
+
+require amount > 0
+require state.kind == 43
+require state.authority == authority.key
+require state.custody == custody.key
+require custody.authority == state.key
+require custody.mint == external.mint
+require external.authority == authority.key
+if tag == 1
+    state.value = state.value + amount
+    solana.token_transfer(spl, external, custody, authority, amount)
+else
+    require tag == 2
+    state.value = state.value - amount
+    solana.token_transfer(spl, custody, external, state, amount)
+end
+accept

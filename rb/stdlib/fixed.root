@@ -1,0 +1,5 @@
+# All intermediate operations use checked u64 arithmetic.
+fn bps_floor(quantity,rate) = quantity * rate / 10000
+fn bps_ceil(quantity,rate) = (quantity * rate + 9999) / 10000
+fn mul_div(left,right,denom) = left * right / denom
+fn ceil_div(quantity,denom) = quantity / denom + ((quantity % denom + denom - 1) / denom)

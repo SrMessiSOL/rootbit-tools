@@ -1,0 +1,28 @@
+{
+  "Counter": {
+    "prefix": "rbcounter",
+    "body": [
+      "program counter",
+      "input amount:u64",
+      "account state signer mut owned value:u64",
+      "require amount > 0",
+      "state.value = state.value + amount",
+      "accept"
+    ],
+    "description": "Checked counter"
+  },
+  "Guard": {
+    "prefix": "rbguard",
+    "body": [
+      "require ${1:amount} > 0",
+      "$0"
+    ]
+  },
+  "Postcondition": {
+    "prefix": "rbpost",
+    "body": [
+      "ensures ${1:state.value} == old($1) + ${2:amount}",
+      "$0"
+    ]
+  }
+}

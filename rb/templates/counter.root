@@ -1,0 +1,6 @@
+program counter
+input amount:u64
+account state signer mut owned value:u64
+require amount > 0
+state.value = state.value + amount
+accept

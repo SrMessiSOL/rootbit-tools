@@ -1,0 +1,28 @@
+program escrow
+input tag:u64 amount:u64
+account authority signer
+solana.custody_state(state)
+account custody mut token
+account external mut token
+solana.token_program(spl)
+solana.authority_pda(state, escrow, authority)
+
+require amount > 0
+require state.kind == 44
+require state.authority == authority.key
+require state.custody == custody.key
+require custody.authority == state.key
+require custody.mint == external.mint
+if tag == 1
+    require external.authority == authority.key
+    require state.value == 0
+    state.value = amount
+    solana.token_transfer(spl, external, custody, authority, amount)
+else
+    require tag == 2
+    require external.key == state.recipient
+    require state.value == amount
+    state.value = 0
+    solana.token_transfer(spl, custody, external, state, amount)
+end
+accept

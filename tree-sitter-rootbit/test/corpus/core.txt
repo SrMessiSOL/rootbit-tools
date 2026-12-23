@@ -1,0 +1,15 @@
+==================
+Minimal program
+==================
+program hello
+accept
+---
+(source_file (program (identifier)) (statement))
+
+==================
+Checked write
+==================
+account state mut owned value:u64
+state.value = 1
+---
+(source_file (declaration (identifier) (identifier) (identifier) (identifier) (operator) (identifier)) (assignment (path (identifier) (identifier)) (number)))
