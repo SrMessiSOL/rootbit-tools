@@ -1,6 +1,7 @@
 """Named-block lowering for the unsigned quotient in the finance backend."""
 from .sbpf import Assembler, elf
 from .language import check
+from .profiles40 import BASE, PAIRED
 from .ratio import call
 from .vault38 import validate
 
@@ -117,12 +118,29 @@ def overflow_guard(a):
 
 
 def lower(a, profile):
-    check(profile in ('speed','compact','split'), 'unknown finance profile')
+    if profile == "paired-fast":
+        profile = "paired-shift"
+    paired = profile in PAIRED
+    check(paired or profile in BASE, 'unknown finance profile')
     patches = [('ready37','bad_ratio',divide)]
-    if profile != 'speed':
+    if paired:
+        from .paired40 import patches as paired_patches
+        if profile.endswith(('-inline','-shift','-radix')):
+            patches.clear()
+        if profile.endswith('-radix'):
+            from .paired40 import radix22
+            patches.append((overflow_guard(a),'wide37',radix22))
+        if profile.endswith(('-shift','-radix')):
+            from .paired40 import shift_normalize
+            patches.append(('wide37','ready37',shift_normalize))
+        patches.extend(paired_patches(a, profile.startswith('scaled')))
+    elif profile != 'speed':
         patches.append((overflow_guard(a),'wide37',lambda c: route(c,profile=='split')))
     c = replace_blocks(a, patches)
-    digit(c)
+    if paired:
+        c.labels['withdraw37'] = c.labels['withdraw40']
+    if not profile.endswith(('-inline','-shift','-radix')):
+        digit(c)
     for i,(op,d,s,off,k,t) in enumerate(c.insns):
         if op == 133 and s == 1:
             c.insns[i] = op,d,s,off,c.labels[t.split()[1]]-i-1,t

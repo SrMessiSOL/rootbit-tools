@@ -1,0 +1,15 @@
+operation,dev1,dev2,CU change
+Wallet allowance,53.45903,53.45903,0.0
+Receipt claim,135.75207,139.63379,3.88172
+Input-fee swap,176.65466,157.56572,-19.08894
+Output-fee swap,178.41259,159.45021,-18.96238
+Add liquidity,322.22098,262.15862,-60.06236
+Remove liquidity,193.33851,164.80382,-28.53469
+Pump purchase,93.61054,93.61054,0.0
+Fee schedule,135.9767,132.98379,-2.99291
+Vesting,50.50579,50.50579,0.0
+Vault coverage,50.0,50.0,0.0
+Rent transition,57.11306,57.11306,0.0
+Compute budget,62.8891,62.8891,0.0
+Leader priority,82.0,82.0,0.0
+Block admission,52.40531,52.40531,0.0

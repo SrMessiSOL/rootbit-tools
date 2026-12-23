@@ -229,7 +229,7 @@ def lower(c,binary):
                         a=compact38(a)
                         if getattr(c,"finance39",False):
                             from .finance39 import lower as compact39
-                            a=compact39(a)
+                            a=compact39(a, inline_fees=getattr(c,'finance40',None)=='paired-fast')
                             if getattr(c,"finance40",None):
                                 from .finance40 import lower as lower40
                                 a=lower40(a,c.finance40)

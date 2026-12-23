@@ -6,7 +6,7 @@ from .sbpf import Assembler, elf
 from .vault38 import validate
 
 
-def lower(a):
+def lower(a, *, inline_fees=False):
     check(sha256(elf(a.encode_linked()[0])).hexdigest() ==
           'adbcc9a99f268d5729c836012c919f541703b5289dacf9cd4cb4ab2512109267',
           'unsupported finance39 layout')
@@ -14,7 +14,9 @@ def lower(a):
     pos = {}
     for pc, ins in enumerate(a.insns):
         pos[pc] = len(out.insns)
-        if pc == 73:
+        if inline_fees and (213 <= pc <= 221 or pc == 225 or 345 <= pc <= 353):
+            out.insns.append(ins)
+        elif pc == 73:
             # Both claim numerators have factor a <= b. Neither quotient
             # overflows. The ratio routine normalizes its own denominator.
             out.mov(2, 9)
@@ -92,15 +94,16 @@ def lower(a):
     out.labels.update({n: pos[i] for n, i in a.labels.items()})
     out.repeat_bounds = {pos[i]: v for i, v in a.repeat_bounds.items()}
     out.labels.update(amount39=pos[429], reserves39=pos[412])
-    out.mark('split39')
-    out.insns.extend(a.insns[345:347])
-    out.branch('<=', 4, 2500000, 'extra39')
-    out.const(4, 2500000)
-    out.mark('extra39')
-    out.branch('<=', 5, 10000000, 'return39')
-    out.insns.extend(a.insns[350:354])
-    out.mark('return39')
-    out.emit(0x95, text='exit')
+    if not inline_fees:
+        out.mark('split39')
+        out.insns.extend(a.insns[345:347])
+        out.branch('<=', 4, 2500000, 'extra39')
+        out.const(4, 2500000)
+        out.mark('extra39')
+        out.branch('<=', 5, 10000000, 'return39')
+        out.insns.extend(a.insns[350:354])
+        out.mark('return39')
+        out.emit(0x95, text='exit')
     for i, (op, d, s, off, k, t) in enumerate(out.insns):
         if op == 133 and s == 1:
             out.insns[i] = op, d, s, off, out.labels[t.split()[1]]-i-1, t

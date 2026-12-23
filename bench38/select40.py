@@ -4,6 +4,7 @@ from hashlib import sha256
 import csv
 import json
 import sys
+from rb.profiles40 import BASE, ALL
 from .shared39 import CORPUS, SEED, require
 
 
@@ -11,10 +12,10 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def select(directory, budget):
+def select(directory, budget, names=BASE):
     require(digest(directory/SEED/'full.csv') == CORPUS)
     profiles = []
-    for name in ('compact', 'split', 'speed'):
+    for name in names:
         artifact = directory.parent/(name+'.40.so')
         measurement = directory/(name+'.csv')
         size = artifact.stat().st_size
@@ -45,4 +46,6 @@ def select(directory, budget):
 
 
 if __name__ == '__main__':
-    print(json.dumps(select(Path(sys.argv[1]),int(sys.argv[2])),indent=2))
+    names = ALL if sys.argv[3:] == ['--all'] else BASE
+    require(sys.argv[3:] in ([],['--all']))
+    print(json.dumps(select(Path(sys.argv[1]),int(sys.argv[2]),names),indent=2))
