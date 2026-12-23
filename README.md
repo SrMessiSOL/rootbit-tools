@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.2
 
-For Rootbit 3.7.2. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 3.7.3. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -40,7 +40,7 @@ Use Python 3.10 or later on Linux and macOS with the portable rootbit executable
 
 From a project directory, check formatting with `rootbit fmt --check`, then apply it with `rootbit fmt`. Formatting checks encoded IR equality before replacing the file. Run `rootbit lint --json` for style diagnostics and compiler checks. Both commands default to src/main.root and accept multiple explicit .root paths. A nonzero exit signals a diagnostic or failure.
 
-## Observatory 1.0
+## Observatory 1.1
 
 Run the following in a trusted project. Inspect and scan use read-only public RPC. Verification needs the optional verifier and a program with proof obligations.
 
@@ -59,3 +59,18 @@ The adjacent .manifest.json records CLI arguments (review paths before sharing),
 The detector checks the upgradeable loader, executable pointer, full 120-byte ELF header, code length and zero padding. It does not identify a unique language. The snapshot covers only currently visible matching accounts. RPC filtering, size limits and scan timing affect coverage.
 
 For repeated indexing use `rootbit index --network devnet --directory snapshots --interval 1800`. Use a single writer per network. Omit the interval for one pass. The indexer keeps per-slot history and atomically replaces the cluster JSON after a successful scan. Run once for each network, then review the two current files before copying them to docs/explore in the website repository. Failed scans stop the process. No uploads or background services are enabled by default.
+
+### Activity and authorship
+
+Use `rootbit activity snapshots/mainnet-beta.json --limit 10` to sample the latest finalized signatures referencing each candidate. Only transactions with a matching invocation log count. Truncation and unavailable history can hide activity. Fees, payers and compute units belong to whole transactions. A payer can represent many users. A transaction can appear under several programs.
+
+For a voluntary declaration, run the following with your actual deployment and source revision.
+
+```sh
+rootbit claim --network mainnet-beta --program "$ID" --repository "$REPO" --commit "$SHA" > message.json
+rootbit claim --network mainnet-beta --program "$ID" --repository "$REPO" --commit "$SHA" --signature "$PUBLIC_SIGNATURE"
+```
+
+Review the exact JSON, then use your own compatible authority wallet to sign those UTF-8 bytes without a newline as a detached Ed25519 message. The second command requires the attest extra and the base64 signature. It validates against current finalized authority, slot and executable hash. Share only the resulting public declaration. No key is requested. Immutable programs and authorities without direct signing support cannot use this mechanism. A signature proves control at verification time. It does not prove identity or reproducibility.
+
+An independent reviewer should rebuild the pinned source in isolation with the recorded compiler and options and run `rootbit verify --network mainnet-beta --program "$ID"` for programs with proof obligations. Record the revision, compiler artifact, network, deployment slot and matching executable hash separately from declarations.
