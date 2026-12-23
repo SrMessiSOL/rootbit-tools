@@ -1,6 +1,6 @@
 # Rootbit · Estado de ejecución
 
-**Hito activo 4.0 — Consolidación.** Primera tarea C01. Ningún hito está cerrado. La versión experimental 4.0.0.dev6 sigue en desarrollo. Las casillas indican criterios completos con evidencia y no reflejan un porcentaje de trabajo.
+**Hito activo 4.0 — Consolidación.** Tarea activa C02. Ningún hito está cerrado. La versión experimental 4.0.0.dev6 sigue en desarrollo. Las casillas indican criterios completos con evidencia y no reflejan un porcentaje de trabajo.
 
 ## C01 · Fuentes y versiones
 
@@ -16,7 +16,7 @@
 La matriz local registra versiones de componentes independientes. El compilador sigue definiendo la versión del wheel mediante rb.__version__. El empaquetado valida que el contenido de la CLI, las guías, la extensión y el kit corresponda a esta matriz. El ABI sigue en borrador.
 [Reproducción local y ensayo de migración](reports/consolidation/README.md). Dos exportaciones limpias coincidieron en los ocho hashes. El proyecto de prueba compiló, pasó su prueba y se verificó con Z3.
 
-**Siguiente paso** — establecer la procedencia de los tres árboles y la correspondencia entre cada artefacto y una revisión canónica. Validar la guía con proyectos existentes y comprobar las versiones soportadas antes de cambiar canales públicos. La copia local del kit no tiene remoto configurado. La propuesta es mantener SrMessiSOL/rootbit como raíz pública del núcleo, con un único manifiesto de distribución por versión. No se modificó la titularidad de ningún repositorio.
+[C01 cerrado localmente](reports/c01/README.md). La fuente de integración es SrMessiSOL/rootbit. El candidato permanece separado hasta revisión. C02 comienza con vectores de compatibilidad de IR.
 
 ## Evidencia y bloqueos
 

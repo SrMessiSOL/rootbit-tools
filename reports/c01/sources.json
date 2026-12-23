@@ -1,0 +1,135 @@
+{
+  "candidate_build": {
+    "SHA256SUMS": "7454b6f16cf57074ec380a4bec4ff6f0fb0b653b6a8957bbcf89f68a00eb82d2",
+    "rootbit": "9f40c3e4e45c873f04849b61501bed9635298e618bad42fefc883241b26b0c75",
+    "rootbit-3.8.0.vsix": "8a2de62a42709db61bb673d89a269e6a10828ce9e1bd0ce7df61eb18f0c1a726",
+    "rootbit-amounts-template.zip": "61e4bce333354fadf79856c2744fdc585cea0cb6703c12a274a1c360abe06cd3",
+    "rootbit-bounded-template.zip": "d1b83cd3ecc6405571b2886f5775fcd75fd96588f6af7f83f9c6dfe66db15b89",
+    "rootbit-dx-1.3.zip": "7d201e0d8e4cc496ac151bdd8143aa3632f4a459b22867a0d3df3f5e8724bd6e",
+    "rootbit-grammar.zip": "5a96a99daf83096cad535e4c89863a36b5eef0f9e88c7292ebd003151b7cf774",
+    "rootbit_solana-4.0.0.dev6-py3-none-any.whl": "789f560afe892ebe173dceec04b71ed8ab0a6ff9ee81af2b1ce3baa487528b62"
+  },
+  "channels": {
+    "candidate": "local compiler 4.0.0.dev6 DX 1.3 VSIX 3.8.0",
+    "dev": "rootbit-dev research only",
+    "rootbit": "public SDK 3.4.0 (private package), site, examples, docs",
+    "tools": "rootbit-tools CLI 3.7.3 DX 1.2 VSIX 3.7.2"
+  },
+  "columns": [
+    "path",
+    "owner",
+    "rootbit",
+    "dev",
+    "tools",
+    "candidate"
+  ],
+  "decisions": {
+    ".github/workflows/greptile.yml": "repository-specific",
+    ".gitignore": "repository-specific",
+    "AGENTS.md": "repository-specific",
+    "CHANGELOG.md": "repository-specific",
+    "LANGUAGE.md": "candidate",
+    "README.md": "repository-specific",
+    "SHA256SUMS": "repository-specific",
+    "compare/differential35.py": "rootbit",
+    "docs/benchmarks/index.html": "rootbit",
+    "docs/compiler.zip": "rootbit",
+    "docs/docs/index.html": "rootbit",
+    "docs/index.html": "rootbit",
+    "dx/README.md": "candidate",
+    "dx/linguist/README.md": "candidate",
+    "editor/README.md": "candidate",
+    "editor/extension.js": "candidate",
+    "editor/package.json": "candidate",
+    "editor/rootbit.tmLanguage.json": "candidate",
+    "protocols/rootbit-abi-1/README.md": "candidate",
+    "rb/__init__.py": "candidate",
+    "rb/branches.py": "candidate",
+    "rb/client.py": "candidate",
+    "rb/compiler.py": "candidate",
+    "rb/dev.py": "candidate",
+    "rb/digits37.py": "candidate",
+    "rb/entry.py": "candidate",
+    "rb/equiv.py": "candidate",
+    "rb/features.py": "candidate",
+    "rb/language.py": "candidate",
+    "rb/lsp.py": "candidate",
+    "rb/play.html": "candidate",
+    "rb/precision.py": "candidate",
+    "rb/project.py": "candidate",
+    "rb/ratio.py": "candidate",
+    "rb/sbpf.py": "candidate",
+    "rb/solana.py": "candidate",
+    "rb/stdlib/index.json": "candidate",
+    "rb/tlv.py": "candidate",
+    "rb/verify.py": "candidate",
+    "rb/wide.py": "candidate",
+    "rootbit.py": "candidate",
+    "setup.cfg": "candidate",
+    "tests/fixtures.sha256": "rootbit",
+    "tests/test_range35.py": "rootbit",
+    "token22/README.md": "rootbit",
+    "tools/dx.py": "candidate",
+    "tools/package.py": "candidate",
+    "tools/playground.py": "rootbit",
+    "website/src/pages/benchmarks.astro": "rootbit",
+    "website/src/pages/guide.astro": "rootbit",
+    "website/src/pages/index.astro": "rootbit"
+  },
+  "divergent_shared_paths": 51,
+  "files": {
+    "candidate": 308,
+    "dev": 927,
+    "rootbit": 774,
+    "tools": 135
+  },
+  "official_resources": {
+    "extension.js": "0a605b88835ab817e5c8ef3fcb13b11a04368882bed5667fb231968e70779008",
+    "language-configuration.json": "802ceb0532c376f210e203f8ff6c042a65b8369d64a5e7bc797284363f9e6934",
+    "rootbit.tmLanguage.json": "d23a400c2c97ca8b645ca3502faa67dbb56e4c9a0492d520e2605fb800bed2d7",
+    "snippets.json": "cef61f81c8426d72078c8a3422d8d9b626ca50b325f240f57025beb61cbdc0a2"
+  },
+  "official_vsix": "dae258e994c69f1eb8456702b31a2ce81b69503ee49c5cbf3ca95d3c762011bb",
+  "ownership": {
+    "candidate": 304,
+    "dev-reference": 158,
+    "repository-specific": 15,
+    "rootbit": 689
+  },
+  "preview_resources": {
+    "extension.js": "22ecb0f0c2534eddf9037eb1fcf093a24b7e69f050b06649a0cb3fe646b41ce8",
+    "language-configuration.json": "802ceb0532c376f210e203f8ff6c042a65b8369d64a5e7bc797284363f9e6934",
+    "rootbit.tmLanguage.json": "d23a400c2c97ca8b645ca3502faa67dbb56e4c9a0492d520e2605fb800bed2d7",
+    "snippets.json": "cef61f81c8426d72078c8a3422d8d9b626ca50b325f240f57025beb61cbdc0a2"
+  },
+  "release_root": "SrMessiSOL/rootbit",
+  "revisions": {
+    "candidate": [
+      "fa4642bcaedb16b268b77323641c2061ac149e59",
+      "f985f0f94db1ec789d0d5b635ed31e110c37ae00"
+    ],
+    "dev": [
+      "4238011c7e32a4922df309674d36c92acb06b314",
+      "82c45491146411c10fd0e88019544391b2213dac"
+    ],
+    "rootbit": [
+      "fdb0087ef4365a396e550215db443188def74143",
+      "dbc9e968cccdfdb7ad0cea63e44cedfd31b038e5"
+    ],
+    "tools": [
+      "8cd901838207b2b9f94cba523917ac97d9954cfa",
+      "21db071cbcf92c83f77f98c0e620102797a2b67e"
+    ]
+  },
+  "rows_sha256": "e7f1e4fb31d4c54fe5107855d9fcf46b6547704e26844d89dbe7eedddbd494f8",
+  "tools_build": {
+    "SHA256SUMS": "b57982217794bc2dc97c01fd58bcab58786dc4b014a12848c34eccbdfa36573b",
+    "rootbit": "56bab571fd0fa0767d1e89fa6bcc20a8915c5915bcd3d354e0ac6e74466e524f",
+    "rootbit-3.7.2.vsix": "208fe160f11e1e6b34f3319ee40f1e601b036234945d4010c7d6bf3008ed81f3",
+    "rootbit-amounts-template.zip": "61e4bce333354fadf79856c2744fdc585cea0cb6703c12a274a1c360abe06cd3",
+    "rootbit-bounded-template.zip": "d1b83cd3ecc6405571b2886f5775fcd75fd96588f6af7f83f9c6dfe66db15b89",
+    "rootbit-dx-1.2.zip": "f95de0109fc16948d9f384ab3e4cb029cd8e1407d1e385d3ed99903f49e19b4a",
+    "rootbit-grammar.zip": "5a96a99daf83096cad535e4c89863a36b5eef0f9e88c7292ebd003151b7cf774",
+    "rootbit_solana-3.7.3-py3-none-any.whl": "61888b9520187e9b197e7826af21c5f5b4e3123d92a8491fa39a6a65920a3d6a"
+  }
+}

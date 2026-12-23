@@ -14,7 +14,7 @@ Este documento fija el alcance aprobado por el fundador. El orden de las ocho fa
 
 ## 4.0 · Consolidación y estabilidad
 
-- [ ] C01 Definir una fuente canónica y una matriz de versiones entre los repositorios, CLI, PyPI, VSIX, SDK, web y ejemplos. Verificar artefactos reconstruibles y guía de migración.
+- [x] C01 Definir una fuente canónica y una matriz de versiones entre los repositorios, CLI, PyPI, VSIX, SDK, web y ejemplos. Verificar artefactos reconstruibles y guía de migración. | reports/c01/README.md
 - [ ] C02 Estabilizar la semántica, tipos y errores del lenguaje. Documentar la IR binaria, su versión, compatibilidad y vectores de prueba.
 - [ ] C03 Congelar ABI 1.0 con esquema, validador, clientes y pruebas independientes de interoperabilidad. Distinguir paridad de bytes, ejecución y estado.
 - [ ] C04 Completar la verificación pendiente del divisor y las rutas financieras, uniendo modelos, instrucciones, invariantes y supuestos. Documentar cobertura y límites.
