@@ -24,8 +24,8 @@ El fundador pidió trasladar formalmente los objetivos pendientes de C06 para pr
 - [x] C04 Completar la verificación pendiente del divisor y las rutas financieras, uniendo modelos, instrucciones, invariantes y supuestos. Documentar cobertura y límites. | reports/c04/README.md
 - [x] C05 Separar las optimizaciones de Claim y Remove Liquidity, resolver regresiones conocidas y generalizar los pases fuera del programa financiero fijado. | reports/c05/verified/README.md
 - [x] C06 Consolidar benchmarks reproducibles con un único ELF de Rootbit inferior a 6.000 bytes, 100.000 casos nuevos por operación, 12 participantes, semántica comparable, hashes y resultados por entrada. Identificar la versión de cada referencia y separar mediciones de declaraciones externas. | reports/c06/control/README.md
-- [ ] C07 Extender las pruebas CPI y Token-2022 a implementaciones externas comparables. Publicar metodología, cobertura y límites de las comparaciones por separado.
-- [ ] C08 Cerrar sin regresiones funcionales conocidas, con 100 % de builds oficiales reproducibles y versiones públicas coherentes. Preparar revisión, notas, recuperación y publicación autorizada de la versión estable.
+- [x] C07 Extender las pruebas CPI y Token-2022 a implementaciones externas comparables. Publicar metodología, cobertura y límites de las comparaciones por separado. | reports/c08/4.0.0/publication.md
+- [x] C08 Cerrar sin regresiones funcionales conocidas, con 100 % de builds oficiales reproducibles y versiones públicas coherentes. Preparar revisión, notas, recuperación y publicación autorizada de la versión estable. | reports/c08/4.0.0/publication.md
 
 ## 4.1 · Experiencia de desarrollo
 
