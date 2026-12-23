@@ -119,6 +119,11 @@ def overflow_guard(a):
 
 def lower(a, profile):
     mask = policy(profile)
+    ranged = profile == 'range40'
+    flow = profile in ('flow40','native40')
+    native = profile == 'native40'
+    if ranged or flow:
+        profile = 'paired-shift'
     if profile in SEARCH or profile in ('grid-15p','grid-d5w'):
         profile = 'scaled-shift' if mask & 2 else 'paired-shift'
     if profile == "paired-fast":
@@ -133,7 +138,11 @@ def lower(a, profile):
         if profile.endswith('-radix'):
             from .paired40 import radix22
             patches.append((overflow_guard(a),'wide37',radix22))
-        if profile.endswith(('-shift','-radix')):
+        if ranged:
+            from .range40 import normalize
+            patches.extend([(overflow_guard(a),'wide37',lambda c:route(c,True)),
+                            ('wide37','ready37',normalize)])
+        elif profile.endswith(('-shift','-radix')):
             from .paired40 import shift_normalize
             patches.append(('wide37','ready37',shift_normalize))
         patches.extend(paired_patches(a, profile.startswith('scaled'),mask))
@@ -144,6 +153,19 @@ def lower(a, profile):
         c.labels['withdraw37'] = c.labels['withdraw40']
     if not profile.endswith(('-inline','-shift','-radix')):
         digit(c)
+    if flow:
+        from .flow40 import optimize
+        optimize(c)
+    if native:
+        # Keep native division adjacent to the overflow guard. The old
+        # high-limb and sign tests apply only when the high limb is nonzero.
+        start=c.labels[overflow_guard(c)]+1
+        part=c.insns[start:start+5]
+        check([t[0] for t in part]==[0xc5,0x3d,0x55,0x3f,0x95],'range dispatch')
+        check(not set(range(start+1,start+5)).intersection(c.labels.values()),'internal label')
+        c.insns[start:start+5]=[(0x55,2,0,'classify40',0,'if r2 != 0 goto classify40'),
+                                *part[3:],*part[:2]]
+        c.labels['classify40']=start+3
     for i,(op,d,s,off,k,t) in enumerate(c.insns):
         if op == 133 and s == 1:
             c.insns[i] = op,d,s,off,c.labels[t.split()[1]]-i-1,t
