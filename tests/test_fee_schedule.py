@@ -54,3 +54,10 @@ class Schedule(unittest.TestCase):
         self.assertTrue(validate(image).startswith('proved'))
         with self.assertRaises(ValueError):
             validate(image[:-1])
+
+    @unittest.skipUnless(find_spec('z3'), 'requires verifier')
+    def test_epoch_cpi(self):
+        from rb.epoch40 import validate
+        blob = encode((SAMPLES/'epoch_fee.root').read_text())
+        image = Compiler(Program(blob)).build()[0]
+        self.assertEqual(validate(image)['accounting'], 'proved')

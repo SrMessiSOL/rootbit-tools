@@ -1,0 +1,11 @@
+{
+  "readers": "proved scanner bounds, epoch selection and capped fee arithmetic",
+  "wire_bytes": 19,
+  "metas": 4,
+  "accounting": "proved",
+  "assumptions": [
+    "accepted accounts and matching mint",
+    "distinct accounts without hooks",
+    "standard successful fee transfer or atomic rollback"
+  ]
+}

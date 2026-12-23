@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 3.9.0.dev1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.0.0.dev1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -118,3 +118,15 @@ Build the fixed financial suite with Z3 installed.
     python3 rootbit.py --finance39 bench38/finance.root -o candidate.so
 
 The profile checks the exact 3.8 layout before rewriting it. It prioritizes ELF size and keeps the explicit success return. Compare the [measured tradeoffs](reports/3.9-dev1/README.md) before selecting it. The [joint replay proposal](bench38/REPLAY.md) includes portable signed-settlement fixtures and a reader for the pinned shared finance receipt.
+
+## 4.0 experimental division backend
+
+Run from this repository with the verifier available. Existing 3.8 and 3.9 flags retain their previous behavior.
+
+    python3 rootbit.py --finance40 compact bench38/finance.root -o candidate.so
+    python3 rootbit.py build verified/tokens/epoch_fee.root -o epoch.so
+    python3 -m rb.epoch40 epoch.so
+
+The finance profile accepts compact, split and speed. All require the canonical financial program. They vary the handling of small divisors and share a corrected quotient digit. The 4.0 pass locates blocks by labels and instruction shape. Earlier passes still require pinned layouts. The epoch verifier is limited to the pinned program and the successful SPL transfer model.
+
+See the [measurement report](reports/4.0-dev1/README.md) and [joint replay format](bench38/REPLAY.md) for tradeoffs, reproducibility and limitations.

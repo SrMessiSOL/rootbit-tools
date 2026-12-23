@@ -72,6 +72,7 @@ def main():
     parser.add_argument("--balanced37",action="store_true",help="share finance37 tails and normalize wide ratios")
     parser.add_argument("--finance38",action="store_true",help="compact paired financial quotients with standard entry checks")
     parser.add_argument("--finance39",action="store_true",help="verified compact financial profile (requires Z3)")
+    parser.add_argument("--finance40", choices=("compact","split","speed"), help="4.0 ratio backend for the finance suite (requires Z3)")
     parser.add_argument("--bounded37",action="store_true",help="range-checked shared finance37 lowering")
     parser.add_argument("--shared37",action="store_true",help="share the compact finance37 short quotient")
     parser.add_argument("--zero-entry37",action="store_true",help="experimental finance37 only, requires zeroed r0 at invocation")
@@ -103,6 +104,8 @@ def main():
         parser.error("--manifest needs build --emit so")
     if (args.program is not None or args.network) and not (cmd=="verify" and args.program and args.network):
         parser.error("use verify --program ID --network NETWORK")
+    if args.finance40:
+        args.finance39 = True
     if args.finance39:
         args.finance38 = True
     if args.finance38:
@@ -178,6 +181,7 @@ def main():
             compiler.balanced37=args.balanced37
             compiler.finance38=args.finance38
             compiler.finance39=args.finance39
+            compiler.finance40=args.finance40
             args.bounded37 |= args.compact37
             compiler.bounded37=args.bounded37
             args.shared37 |= args.bounded37
