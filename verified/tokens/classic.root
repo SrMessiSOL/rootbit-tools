@@ -1,0 +1,11 @@
+program payout
+input quantity:u64 precision:u8
+account payer signer
+account asset
+account vault mut token
+account receiver mut token
+solana.token_program(spl)
+ensures receiver.balance == old(receiver.balance) + quantity
+ensures vault.balance == old(vault.balance) - quantity
+solana.spl_transfer_checked(spl,vault,asset,receiver,payer,quantity,precision)
+accept

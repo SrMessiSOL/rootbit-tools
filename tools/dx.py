@@ -55,6 +55,9 @@ def main():
     for asset in ('rootbit.lua','zed/extension.toml','zed/languages/rootbit/config.toml',
                   'zed/languages/rootbit/highlights.scm','linguist/candidates.py','linguist/snapshot.py'):
         files['dx/'+asset]='dx/'+asset
+    for name in ('classic', 'fees', 'mint', 'burn'):
+        path = 'verified/tokens/'+name+'.root'
+        files[path] = path
     kit = pack('rootbit-dx-1.3.zip',files)
     artifacts = [kit,DIST/'rootbit',DIST/vsix,*extras]
     (DIST/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in artifacts))

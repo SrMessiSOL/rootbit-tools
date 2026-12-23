@@ -95,3 +95,18 @@ rootbit claim --network mainnet-beta --program "$ID" --repository "$REPO" --comm
 Review the exact JSON, then use your own compatible authority wallet to sign those UTF-8 bytes without a newline as a detached Ed25519 message. The second command requires the attest extra and the base64 signature. It validates against current finalized authority, slot and executable hash. Share only the resulting public declaration. No key is requested. Immutable programs and authorities without direct signing support cannot use this mechanism. A signature proves control at verification time. It does not prove identity or reproducibility.
 
 An independent reviewer should rebuild the pinned source in isolation with the recorded compiler and options and run `rootbit verify --network mainnet-beta --program "$ID"` for programs with proof obligations. Record the revision, compiler artifact, network, deployment slot and matching executable hash separately from declarations.
+
+## Checked token operations in the 3.8 preview
+
+The examples in verified/tokens use positional arguments. Amounts are base units and decimals are a u8 input. Use declared identifiers for every parameter.
+
+| Helper | Account model | Example |
+|---|---|---|
+| solana.spl_transfer_checked | Classic SPL Token | classic.root |
+| solana.token2022_transfer_checked | Token-2022 with explicit expected fee | fees.root |
+| solana.token2022_mint_checked | Token-2022 mint and wallet | mint.root |
+| solana.token2022_burn_checked | Token-2022 mint and wallet | burn.root |
+
+Pin the callee with solana.token_program or solana.token2022_program. The checked fee helper requires the caller to supply the expected fee. The token program checks its current fee configuration. The preview does not calculate epoch fees, model hooks or support all extensions.
+
+Run `rootbit verify verified/tokens/fees.root` with the verification extra. The SMT report includes a per-mint equation for successful modeled token paths. Balance changes plus newly withheld fees equal changes to modeled mint supply. It assumes distinct accounts, valid layouts and successful token CPIs. Paths containing custom interfaces omit this check. This does not prove that the external program will accept the transfer or that an arbitrary executable matches the IR.

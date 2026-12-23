@@ -1,0 +1,10 @@
+program supply_change
+input quantity:u64 precision:u8
+account payer signer
+account asset mut mint2022
+account vault mut token2022
+solana.token2022_program(spl)
+ensures asset.supply == old(asset.supply) - quantity
+ensures vault.balance == old(vault.balance) - quantity
+solana.token2022_burn_checked(spl,asset,vault,payer,quantity,precision)
+accept

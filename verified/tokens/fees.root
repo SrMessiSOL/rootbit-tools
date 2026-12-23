@@ -1,0 +1,12 @@
+program payout
+input quantity:u64 precision:u8 expected_fee:u64
+account payer signer
+account asset mint2022
+account vault mut token2022
+account receiver mut token2022
+solana.token2022_program(spl)
+ensures receiver.balance == old(receiver.balance) + quantity - expected_fee
+ensures vault.balance == old(vault.balance) - quantity
+ensures calls() == 1
+solana.token2022_transfer_checked(spl,vault,asset,receiver,payer,quantity,precision,expected_fee)
+accept

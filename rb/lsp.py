@@ -56,7 +56,7 @@ def symbols(text):
     """Index top-level declarations and account fields in the current buffer."""
     for line,row in enumerate(text.split('\n')):
         code=_source(row)
-        decl=re.match(r'\s*(?:(?:checked )?(?:account|callee|let|var|fn|enum|struct|error|type|program)\s+|solana\.(?:custody_state|token_program)\(\s*)(\w+)',code)
+        decl=re.match(r'\s*(?:(?:checked )?(?:account|callee|let|var|fn|enum|struct|error|type|program)\s+|solana\.(?:custody_state|token_program|token2022_program)\(\s*)(\w+)',code)
         base=''
         if decl:
             yield decl[1],line,decl.start(1),decl.end(1)
