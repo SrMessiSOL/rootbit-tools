@@ -1,10 +1,14 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.0.0. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.1.0.dev1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 [Binding roadmap](ROADMAP.md) · [Current milestone and versions](STATUS.md) · [Canonical sources and migration](reports/c01/README.md)
 
 ## First project
+
+In this development build, run `rootbit quickstart my-vault` to create a new project, compile its ELF and run the starter test offline. Use a new directory. The command never replaces an existing project. Add `--json` for the ELF hash and test count. The reported command time excludes installation and user input.
+
+For the published 4.0.0 compiler, follow the individual steps below.
 
 Unpack the developer kit and use the absolute path to its rootbit file. From a trusted source checkout, run `python3 tools/dx.py` first, then start in dist. In a POSIX shell use these commands.
 

@@ -34,3 +34,7 @@ El fundador autorizó la publicación de [Rootbit 4.0.0](https://rootbit.org/4.0
 ## Cambios del plan
 
 2026-12-23 · El fundador pidió trasladar los objetivos pendientes de C06 para priorizar la preparación de la versión estable. [O04](ROADMAP.md) exige la reproducción de Crust y conserva los umbrales en la fase 4.4. C07 y C08 mantienen sus requisitos de publicación.
+
+## D01 · Primer proyecto
+
+Rama local de desarrollo 4.1.0.dev1. El comando quickstart crea, compila y prueba el proyecto inicial. Se comprobó la paridad de la CLI portátil y el wheel con la instalación pública 4.0.0. El [protocolo de medición](reports/d01/README.md) separa el tiempo del comando del tiempo real de instalación y aprendizaje. Faltan mediciones de usuarios nuevos.
