@@ -8,7 +8,7 @@ B = 1 << 32
 M = (1 << 64) - 1
 
 
-def lower(source):
+def lower(source,origins=None):
     if not re.search(r':\s*u128\b|=\s*narrow\(', source):
         return source
     check('__rb17' not in source, 'reserved wide integer prefix')
@@ -85,7 +85,8 @@ def lower(source):
 
     shadowed=re.search(r'(?m)^\s*fn\s+muldiv\b',source)
     budget=0
-    for raw in source.splitlines():
+    from .sourcemap import track
+    for raw in track(source.splitlines(),output,origins):
         line=raw.split('#',1)[0].strip()
         if not line:continue
         words=line.split()

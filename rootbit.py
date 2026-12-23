@@ -110,6 +110,7 @@ def main():
     parser.add_argument("--no-opt", action="store_true", help="use the 0.5 code generator")
     parser.add_argument("-o", type=Path)
     parser.add_argument("--emit", choices=["so","rbb","asm","bits","json","idl","mjs","ts","rs"], default="so")
+    parser.add_argument("--source-map",action="store_true",help="write an adjacent .map.json for a source ELF")
     parser.add_argument("--manifest",action="store_true",help="write an adjacent .manifest.json during ELF build")
     parser.add_argument("--program",help="compare a verified rebuild with a deployed program")
     parser.add_argument("--network",choices=("mainnet-beta","devnet"))
@@ -120,6 +121,8 @@ def main():
         parser.error("--locked requires build, check or test")
     if args.ratio40 and args.finance40:
         parser.error("choose --ratio40 or --finance40")
+    if args.source_map and (cmd!="build" or args.emit!="so" or args.src.suffix!=".root"):
+        parser.error("--source-map needs build of a .root file to ELF")
     if args.manifest and (cmd!="build" or args.emit!="so"):
         parser.error("--manifest needs build --emit so")
     if (args.program is not None or args.network) and not (cmd=="verify" and args.program and args.network):
@@ -185,9 +188,13 @@ def main():
         elif p.suffix == ".bits":
             blob = legacy.parse_bits(p.read_text())
         else:
-            text = project.source(p)
+            origins = [] if args.source_map else None
+            raw = project.read(p)
+            text = project.source(p,text=raw.decode(),origins=origins)
             first = next(legacy.lines(text), (0, [""]))[1][0]
-            blob = ir.encode(text,metadata) if first == "program" else legacy.assemble(text)
+            if args.source_map and first != "program":
+                raise ValueError("source map requires a Rootbit program")
+            blob = ir.encode(text,metadata,origins) if first == "program" else legacy.assemble(text)
         if blob.startswith((MAGIC,ir.MAGIC)):
             compiler = Compiler(Program(blob), not args.no_opt)
             compiler.compact_errors=args.compact_errors
@@ -307,6 +314,13 @@ def main():
                 raise ValueError("unsafe manifest destination")
             report = manifest(blob,result,sys.argv[1:])
             report["sourceSha256"] = digest(p.read_bytes())
+            target.write_text(json.dumps(report,indent=2)+"\n")
+        if args.source_map:
+            from rb.sourcemap import sidecar
+            target = out.with_name(out.name+".map.json")
+            if target.is_symlink() or target.resolve()==p.resolve() or target.resolve()==out.resolve():
+                raise ValueError("unsafe source map destination")
+            report = sidecar(p,raw,result,compiler,origins)
             target.write_text(json.dumps(report,indent=2)+"\n")
         out.write_bytes(result)
         print(out, len(result), "bytes")

@@ -46,3 +46,5 @@ El fundador aprobó la beta D01 y el trabajo paralelo en D02 dentro de 4.1. El k
 ## D02 · Simulación parametrizada
 
 La [beta pública de D01](https://rootbit.org/beta/) conserva 4.1.0.dev2 y requiere revisión humana. El panel no cierra el criterio. La rama local 4.1.0.dev3 incorpora [generación determinista y reproducción](reports/d02/README.md). La CLI portátil y el wheel coincidieron en los 32 casos del ejemplo. D02 sigue abierto.
+
+4.1.0.dev4 · D02 completo en la rama local. [Evidencia y ejemplos](reports/d02/README.md) de generación de hasta 16 entradas, reducción acotada y mapas de líneas para build, debug y trace. Regresión sin red de 112/112. Coincidieron los 10.000 resultados de dos entradas y los 32 del ejemplo original entre el wheel y la CLI portátil. La consulta de la beta en GitHub no encontró respuestas. D01 sigue pendiente de participantes reales. D03 permanece abierto. Sin cambios de distribución pública.

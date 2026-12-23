@@ -22,18 +22,18 @@ def unroll(lines):
                 return out,i
             m=re.fullmatch(r'for (\w+) in 0\.\.(\d+)',line)
             if not m:
-                out.append(line)
+                out.append((i-1,line))
                 continue
             name,n=m.groups()
             ident(name)
             check(1<=int(n)<=64,'loop count must be 1..64')
             body,i=block(i,depth+1)
             budget-=len(body)*int(n)
-            check(budget>=0 and sum(map(len,body))*int(n)<=MAX_SOURCE,'loop expansion too large')
+            check(budget>=0 and sum(len(row) for _,row in body)*int(n)<=MAX_SOURCE,'loop expansion too large')
             for j in range(int(n)):
-                for row in body:
+                for index,row in body:
                     check('"' not in row and not row.startswith(('fn ','account ','input ','struct ','enum ')),'loop bodies contain statements only')
-                    out.append(re.sub(r'\b'+name+r'\b',str(j),row))
+                    out.append((index,re.sub(r'\b'+name+r'\b',str(j),row)))
         check(not depth,'missing done')
         return out,i
     return block(0,0)[0]
@@ -79,32 +79,36 @@ def lower_errors(text):
     return '\n'.join(rows)
 
 
-def lower(text,metadata=None):
+def lower(text,metadata=None,origins=None):
+    from .sourcemap import transformed, track
     if "solana." in text:
         check(len(text)<=MAX_SOURCE,"source too large")
         from .solana import expand as library
-        text=library(text)
+        text=transformed(text,library(text),origins)
     check(len(text)<=MAX_SOURCE,'source too large')
     from .features import Guards,functions,PREFIX
     check(PREFIX not in text,'reserved compiler prefix '+PREFIX)
     if re.search(r'(?m)^\s*(?:match\s|struct\s)',text):
         from .layouts import expand
-        text=expand(text)
+        text=transformed(text,expand(text),origins)
     guards=Guards()
     if metadata is not None:
         metadata.clear()
         metadata['errors']={k:int(v) for k,v in re.findall(r'(?m)^\s*error\s+(\w+)\s*=\s*(\d+)',text)}
     if re.search(r'(?m)^\s*error\s+|^\s*require\b.*\belse\s+[A-Za-z_]',text):
-        text=lower_errors(text)
+        text=lower_errors(text)  # preserves declaration slots
     if re.search(r'(?m)^\s*fn\s+\w+(?:<\w+>|\s*\([^()]*\)\s*(?:#.*)?$)',text):
-        text=functions(text)
+        text=transformed(text,functions(text),origins)
     if not re.search(r'(?m)^\s*(?:type\s+|checked\s+enum\s+|(?:let|var)\s+\w+\s*:|enum |struct |for |done\b|init\(|create\(|transfer_checked\(|mint_to_checked\(|burn_checked\(|transfer_fee_checked\(|close\(|(?:input|account) .*\[)',text):
         return text
     # Preserve quoted literals while removing comments.
     lines=[re.sub(r'"(?:[^"\\]|\\.)*"|#.*',lambda m:'' if m[0].startswith('#') else m[0],s).strip() for s in text.splitlines()]
     structs,enums,fields,arrays,flags,callees={},{},{},{},{},{}
     output=[]
-    for line in unroll(lines):
+    rows=unroll(lines)
+    if origins is not None:
+        origins[:]=[origins[index] for index,_ in rows]
+    for line in track((row for _,row in rows),output,origins,guards.guards):
         if not line:continue
         words=line.split()
         if words[0]=='type':

@@ -32,7 +32,7 @@ El fundador pidió trasladar formalmente los objetivos pendientes de C06 para pr
 El fundador aprobó trabajar en D02 mientras se valida D01. D01 permanece abierto hasta revisar entre 5 y 10 primeras experiencias humanas. Medir sobre el total de participantes válidos, incluidos intentos incompletos. Se requiere al menos 90 % de finalización, 80 % de programas funcionales en menos de 300 segundos, 80 % de finalizaciones sin asistencia y facilidad media de al menos 8/10. Una primera experiencia por persona. No contar pruebas automáticas ni redondear para aprobar.
 
 - [ ] D01 CLI unificada, gestión de paquetes y lockfiles, instalación limpia y primer programa funcional en menos de cinco minutos medidos por usuarios nuevos.
-- [ ] D02 Framework de pruebas, parámetros, generación de casos por propiedades, simulación y depuración con mapas de código fuente.
+- [x] D02 Framework de pruebas, parámetros, generación de casos por propiedades, simulación y depuración con mapas de código fuente. | reports/d02/README.md
 - [ ] D03 LSP semántico de proyecto, integración con editores, publicación en VS Code Marketplace, documentación generada y playground completo en navegador.
 
 ## 4.2 · Biblioteca estándar de Solana

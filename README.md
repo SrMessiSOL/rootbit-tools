@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.1.0.dev3. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.1.0.dev4. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 [Binding roadmap](ROADMAP.md) · [Current milestone and versions](STATUS.md) · [Canonical sources and migration](reports/c01/README.md)
 
@@ -59,7 +59,11 @@ In the quickstart project, keep the generated account and input fixture in tests
 
 Run `rootbit test --locked`. Each JSON result identifies the case, iteration, seed and inputs. The first two iterations use the inclusive minimum and maximum. Subsequent values use a fixed deterministic sequence. A scale and offset compute the expected value from the generated input using integer arithmetic. Literal expectations still work. Supply an unsigned 64-bit range and seed, and a count from 2 through 10,000.
 
-Replay one sample with `rootbit test --case 0 --iteration 11` or inspect the simulated instructions with `rootbit debug --case 0 --iteration 11`. Indices start at zero. This first implementation varies one integer input and uses the local simulator for fixed data accounts. It does not exercise CPI or PDA syscalls.
+Replay one sample with `rootbit test --case 0 --iteration 11` or inspect the simulated instructions with `rootbit debug --case 0 --iteration 11`. Indices start at zero. For multiple inputs, use `"generate":{"inputs":{"a":{"min":0,"max":100},"b":{"min":0,"max":100}},"count":32,"seed":41}` with both names in the case inputs. Check a sum with `"expect":{"state.value":{"terms":{"a":1,"b":1},"offset":0}}`. The local simulator supports fixed data accounts. Use LiteSVM for CPI and PDA syscalls.
+
+On failure, save the JSON error's `minimized` object inside a one-element array in a separate cases file. Replay with `rootbit test src/main.root tests/reduced.json`. The reducer retries up to 256 times and preserves the diagnostic. It may find a local minimum.
+
+Run `rootbit build --source-map` to write `build/main.so.map.json` alongside the ELF. Check its ELF and source SHA-256 before use. Each range covers instruction slots from pc inclusive to end exclusive. Match `rootbit debug --case 0 --iteration 11 --line 6` to one-based original source lines. A null line indicates generated or unresolved code.
 
 ## Packages and templates
 

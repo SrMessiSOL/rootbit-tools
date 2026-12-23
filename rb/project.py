@@ -101,8 +101,10 @@ def change(base,source=None,remove=None):
         staged.write_bytes(encoded)
         staged.replace(target)
 
-def source(path, *, text=None):
+def source(path, *, text=None, origins=None):
     if text is None: text=read(path).decode()
+    if origins is not None:
+        origins[:] = range(1, len(text.splitlines())+1)
     if not re.search(r'(?m)^\s*use\s+',text):return text
     base=path.resolve().parent.parent
     deps=lock(base)
@@ -110,7 +112,8 @@ def source(path, *, text=None):
     namespaces={}
     old_names = set()
     total=len(text)
-    for line in text.splitlines():
+    mapped=[]
+    for number,line in enumerate(text.splitlines(),1):
         m=re.fullmatch(r'\s*use\s+(\w+)(?:\s+as\s+(\w+))?\s*',line)
         if m:
             name=m[1]
@@ -143,5 +146,9 @@ def source(path, *, text=None):
                 check(member in namespaces.get(alias,()),'unknown module member '+token[0])
                 return alias+'__'+member
             line=re.sub(r'"(?:[^"\\]|\\.)*"|#.*|\b(\w+)::(\w+)\b',resolve,line)
+        if origins is not None:
+            mapped.extend([None]*(line.count('\n')+1) if m else [number])
         output.append(line)
+    if origins is not None:
+        origins[:] = mapped
     return '\n'.join(output)

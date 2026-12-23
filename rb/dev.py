@@ -175,8 +175,10 @@ def run(argv):
         (a.folder/'src/main.root').write_bytes(src)
         return
     if a.cmd in ('restore','audit-deps'):return packages(a.cmd=='restore',a.registry)
+    from .sourcemap import location
+    origins = []
     if a.cmd=='trace':
-        c=Compiler(Program(ir.encode(project.source(a.source))))
+        c=Compiler(Program(ir.encode(project.source(a.source,origins=origins),origins=origins)))
         binary,_=c.build()
         check(a.elf.read_bytes()==binary,'trace requires matching original ELF')
         data=a.registers.read_bytes()
@@ -188,20 +190,20 @@ def run(argv):
             check(pc<len(c.insns) and c.insns[pc][0]!=0,'invalid instruction offset')
             label=labels[max(k for k in labels if k<=pc)]
             counts[label]=counts.get(label,0)+1
-            if a.line is not None and label.startswith(f'line {a.line} '):
-                print(json.dumps(dict(step=index,pc=pc,registers=row[:-1],instruction=c.insns[pc][-1])))
+            if a.line is not None and location(label,origins)==a.line:
+                print(json.dumps(dict(step=index,pc=pc,line=a.line,registers=row[:-1],instruction=c.insns[pc][-1])))
         print(json.dumps(dict(local_cu=sum(counts.values()),by_section=counts)))
         return
     cases=json.loads(project.read(a.cases))
     check(isinstance(cases,list) and cases,'empty test suite')
-    c=Compiler(Program(ir.encode(project.source(a.source))))
+    c=Compiler(Program(ir.encode(project.source(a.source,origins=origins),origins=origins)))
     c.compact_errors=getattr(a,'compact_errors',False)
     binary,_=c.build()
     index=getattr(a,'case',None)
     check(index is None or 0<=index<len(cases),'case out of range')
     for i,case in enumerate(cases):
         if index is not None and i!=index:continue
-        from .properties import examples
+        from .properties import examples, shrink
         for iteration, sample in examples(case, a.iteration):
             metadata = {'case': i}
             if iteration is not None:
@@ -211,8 +213,19 @@ def run(argv):
             except ValueError as exc:
                 if iteration is None:
                     raise
-                raise ValueError(json.dumps(dict(metadata, error=str(exc)))) from exc
-            if a.cmd == 'debug' and a.line is not None:
-                result['steps'] = [s for s in result['steps']
-                                   if s['section'].startswith(f'line {a.line} ')]
+                error = str(exc)
+                def reproduces(trial):
+                    try:
+                        simulate(c, binary, trial)
+                    except ValueError as other:
+                        return str(other) == error
+                    return False
+                reduced, attempts = shrink(case, sample, reproduces)
+                raise ValueError(json.dumps(dict(metadata, error=error, minimized=reduced,
+                                                 shrink_attempts=attempts))) from exc
+            if a.cmd == 'debug':
+                for step in result['steps']:
+                    step['line'] = location(step['section'], origins)
+                if a.line is not None:
+                    result['steps'] = [s for s in result['steps'] if s['line']==a.line]
             print(json.dumps(dict(metadata, **result)))
