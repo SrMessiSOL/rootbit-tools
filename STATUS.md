@@ -23,7 +23,7 @@ La matriz local registra versiones de componentes independientes. El compilador 
 - [C03 cerrado localmente](reports/c03/README.md). ABI nativa 1.0, regresión 76/76 y 24 ejecuciones verificadas en LiteSVM.
 - [C04 cerrado para el ELF fijado](reports/c04/README.md). Pruebas por composición de los divisores y cinco operaciones, 2117 casos en LiteSVM y regresión 78/78. Ver supuestos y cobertura en el informe.
 - [C05 cerrado para las regresiones históricas](reports/c05/verified/README.md). bands40 recupera ambas operaciones con prioridad. Pierde en 72 casos de frontera. reuse40 conserva el orden y evita esas pérdidas frente a dev6. Regresión 82/82. Perfiles experimentales separados.
-- C06 sigue abierto. [Auditoría histórica](reports/c06/README.md) de 120 trazas y 168 medias. El candidato dev6 midió 106,96 CU, 5.992 bytes y 13/14 contra la referencia disponible. Falta reproducir el ELF de Crust de 9.952 bytes.
+- C06 sigue abierto. [Control de 12 participantes](reports/c06/control/README.md) con reuse40 y Crust de 10.184 bytes. 106,72 CU, 5.984 bytes, 13/14 y empate en Vault Coverage. Faltan la reproducción de Crust de 9.952 bytes, la media inferior a 100 CU y el 14/14 estricto.
 - C07 sigue abierto. Las siete [cargas de CPI](reports/4.0-dev6/cpi.csv) corresponden a Rootbit.
 - C08 requiere evidencia de toda la distribución, revisión y decisión del fundador.
 

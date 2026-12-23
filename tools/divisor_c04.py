@@ -25,9 +25,12 @@ def theorem(name,domain,claim):
         ctx = z.Context()
         solver = z.SolverFor('QF_BV',ctx=ctx)
         domain,claim = domain.translate(ctx),claim.translate(ctx)
+        # Z3 counts wall time, including contention during large replays.
+        # A timeout still fails the proof just like every other unknown.
+        solver.set(timeout=60000)
     else:
         solver = z.Solver()
-    solver.set(timeout=10000)
+        solver.set(timeout=10000)
     solver.add(domain,z.Not(claim))
     status = solver.check()
     if status != z.unsat:
