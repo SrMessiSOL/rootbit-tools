@@ -139,11 +139,12 @@ def run(argv):
     sub=parser.add_subparsers(dest='cmd',required=True)
     for name in ('test','debug'):
         p=sub.add_parser(name)
-        p.add_argument('source',type=Path)
-        p.add_argument('cases',type=Path)
+        p.add_argument('source',type=Path,nargs='?')
+        p.add_argument('cases',type=Path,nargs='?')
+        p.add_argument('--case',type=int)
+        p.add_argument('--iteration',type=int)
         if name=='debug':
             p.add_argument('--line',type=int)
-            p.add_argument('--case',type=int)
             p.add_argument('--compact-errors',action='store_true')
     p=sub.add_parser('trace')
     p.add_argument('source',type=Path)
@@ -158,6 +159,13 @@ def run(argv):
     sub.choices['test'].add_argument('--locked', action='store_true',
         help='validate all dependencies in Rootbit.lock before testing')
     a=parser.parse_args(argv)
+    if a.cmd in ('test','debug'):
+        if (a.source is None) != (a.cases is None):
+            parser.error('provide both source and cases, or neither')
+        if a.source is None:
+            a.source, a.cases = Path('src/main.root'), Path('tests/cases.json')
+        if a.iteration is not None and a.case is None:
+            parser.error('--iteration requires --case')
     if a.cmd == 'test' and a.locked:
         project.check_lock(Path.cwd(), source=a.source)
     if a.cmd=='devnet':return devnet(a.simulate)
@@ -193,7 +201,18 @@ def run(argv):
     check(index is None or 0<=index<len(cases),'case out of range')
     for i,case in enumerate(cases):
         if index is not None and i!=index:continue
-        result=simulate(c,binary,case,a.cmd=='debug')
-        if a.cmd=='debug' and a.line is not None:
-            result['steps']=[s for s in result['steps'] if s['section'].startswith(f'line {a.line} ')]
-        print(json.dumps(dict(case=i,**result)))
+        from .properties import examples
+        for iteration, sample in examples(case, a.iteration):
+            metadata = {'case': i}
+            if iteration is not None:
+                metadata.update(iteration=iteration, seed=case['generate']['seed'], inputs=sample['inputs'])
+            try:
+                result = simulate(c, binary, sample, a.cmd == 'debug')
+            except ValueError as exc:
+                if iteration is None:
+                    raise
+                raise ValueError(json.dumps(dict(metadata, error=str(exc)))) from exc
+            if a.cmd == 'debug' and a.line is not None:
+                result['steps'] = [s for s in result['steps']
+                                   if s['section'].startswith(f'line {a.line} ')]
+            print(json.dumps(dict(metadata, **result)))

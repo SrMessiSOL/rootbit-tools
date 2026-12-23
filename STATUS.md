@@ -42,3 +42,7 @@ Rama local de desarrollo 4.1.0.dev1. El comando quickstart crea, compila y prueb
 4.1.0.dev2 · Se incorporó rootbit pkg y el modo --locked de check, build y test. Se verificaron los paquetes de Windows y Linux, el archivo de bloqueo y el [kit local para usuarios nuevos](reports/d01/README.md). La regresión completa pasó 104/104 pruebas. Sin mediciones humanas todavía. D01 continúa abierto y D02 en espera.
 
 El fundador aprobó la beta D01 y el trabajo paralelo en D02 dentro de 4.1. El kit bilingüe incorpora start.html en inglés e inicio.html en español. Ambos usan el mismo wheel verificado de 4.1.0.dev2. Los criterios de D01 requieren usuarios reales. PyPI permanece en 4.0.0.
+
+## D02 · Simulación parametrizada
+
+La [beta pública de D01](https://rootbit.org/beta/) conserva 4.1.0.dev2 y requiere revisión humana. El panel no cierra el criterio. La rama local 4.1.0.dev3 incorpora [generación determinista y reproducción](reports/d02/README.md). La CLI portátil y el wheel coincidieron en los 32 casos del ejemplo. D02 sigue abierto.

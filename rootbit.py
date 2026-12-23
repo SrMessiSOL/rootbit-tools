@@ -37,8 +37,6 @@ def main():
     if sys.argv[1:2] and sys.argv[1] in ("fmt","lint"):
         from rb.style import run
         raise SystemExit(run(sys.argv[1:]))
-    if sys.argv[1:] in (["test"], ["test", "--locked"]):
-        sys.argv.extend(["src/main.root","tests/cases.json"])
     if sys.argv[1:]==["lsp"]:
         from rb.lsp import serve
         return serve()

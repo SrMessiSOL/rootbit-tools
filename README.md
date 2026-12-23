@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.1.0.dev2. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.1.0.dev3. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 [Binding roadmap](ROADMAP.md) · [Current milestone and versions](STATUS.md) · [Canonical sources and migration](reports/c01/README.md)
 
@@ -45,6 +45,21 @@ rootbit test --locked
 Commit Rootbit.json and Rootbit.lock. The lock maps library names to content hashes. Keep local libraries available in vendor or a matching registry. Use `rootbit pkg restore` to fetch missing files by their locked content. It leaves modified files untouched and fails on mismatches. The bundled catalog is the default. An explicit HTTPS install needs a separately trusted `--sha256` pin.
 
 Use `rootbit pkg add library.root` for a local library and `rootbit pkg remove library` to unpin it. Removal keeps the cached bytes. Run one package writer at a time. Lock updates replace the file atomically. The lock format stays compatible with 4.0. The optional `--locked` checks every entry, including unused packages, and requires the source under the current project's src directory. It never restores dependencies.
+
+## Replay a generated test (development only)
+
+In the quickstart project, keep the generated account and input fixture in tests/cases.json. Add this field to the first case and replace its expect mapping with the one shown.
+
+```json
+{
+  "generate": {"input":"amount","min":0,"max":1000000,"count":32,"seed":41},
+  "expect": {"state.value":{"scale":2,"offset":0}}
+}
+```
+
+Run `rootbit test --locked`. Each JSON result identifies the case, iteration, seed and inputs. The first two iterations use the inclusive minimum and maximum. Subsequent values use a fixed deterministic sequence. A scale and offset compute the expected value from the generated input using integer arithmetic. Literal expectations still work. Supply an unsigned 64-bit range and seed, and a count from 2 through 10,000.
+
+Replay one sample with `rootbit test --case 0 --iteration 11` or inspect the simulated instructions with `rootbit debug --case 0 --iteration 11`. Indices start at zero. This first implementation varies one integer input and uses the local simulator for fixed data accounts. It does not exercise CPI or PDA syscalls.
 
 ## Packages and templates
 
