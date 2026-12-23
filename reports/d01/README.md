@@ -48,3 +48,7 @@ The guide checks the file locally and exports a CSV only on request. It sends no
 The two independent offline exports reproduced the same eight build files. [Kit hash](kit.sha256) · [File hashes](kit-files.sha256). A temporary Windows environment with Python 3.13.9 installed the verified wheel offline, created the project, installed units@0.9.0 and passed test --locked. The ELF digest matched Linux. Chrome validated all three guide variants, rejection of an incorrect ELF, and export of both complete and incomplete attempts. No native macOS installation was tested.
 
 The full offline regression passed 104/104 tests with Z3. Run `python3 -B -m unittest discover -s tests -v`. There are zero human attempts on record. D01 remains open.
+
+## Bilingual public beta
+
+The original single-language study archive stays local. The bilingual archive has a [separate digest](beta.sha256). To reproduce it, run `python3 -I reports/d01/pack.py PATH_TO_REVIEWED_WHEEL` with the exact wheel in kit-files.sha256. The archive contains start.html in English, inicio.html in Spanish and one identical compiler wheel. Choose one language and record one attempt. Submitting a result on the website is optional and creates a public GitHub issue only after confirmation on GitHub. Do not attach programs, paths, screenshots, wallets or logs.
