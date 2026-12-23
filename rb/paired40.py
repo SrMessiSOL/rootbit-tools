@@ -54,11 +54,16 @@ def pair(c, normalize, mask=0):
         c.jump('minimum40')
     c.mark('long40')
     if normalize:
+        if mask & 512:
+            # r4 still holds the original selector on the long edge.
+            c.branch("==",4,6,"unscaledWithdraw40")
         # Scale once for both products. a*scale <= D*scale <= MAX.
         c.const(2,-1)
         c.alu('/',2,0,reg=True)
         c.alu('*',0,2,reg=True)
         c.alu('*',9,2,reg=True)
+        if mask & 512:
+            c.mark('unscaledWithdraw40')
     c.mov(2,9)
     c.mov(3,6)
     c.mov(6,0)

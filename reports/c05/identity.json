@@ -1,0 +1,155 @@
+{
+  "routes": {
+    "seed": 40401,
+    "elf": "b10f91f5380d155dcce5f0a3ef775ecb04024c552f44839b2a905f42636bce21",
+    "cases": 2117,
+    "accepted_rejected": {
+      "1": [
+        117,
+        34
+      ],
+      "2": [
+        104,
+        47
+      ],
+      "3": [
+        44,
+        107
+      ],
+      "4": [
+        53,
+        98
+      ],
+      "5": [
+        77,
+        74
+      ],
+      "6": [
+        72,
+        79
+      ],
+      "7": [
+        103,
+        48
+      ],
+      "8": [
+        48,
+        103
+      ],
+      "9": [
+        145,
+        6
+      ],
+      "10": [
+        47,
+        104
+      ],
+      "11": [
+        85,
+        66
+      ],
+      "12": [
+        63,
+        88
+      ],
+      "13": [
+        39,
+        112
+      ],
+      "14": [
+        86,
+        65
+      ],
+      "0": [
+        0,
+        1
+      ],
+      "15": [
+        0,
+        1
+      ],
+      "18446744073709551615": [
+        0,
+        1
+      ]
+    },
+    "inputs": "a713d389334d606d20aed3c3435b9868e549421e607e3459f629263881bdc1d1",
+    "states": "a7932e0d82f9a9a178410aedaa9e6ef9ccf8f4fffb707e4c51e241a454cbbfd6"
+  },
+  "paired": {
+    "seed": 40501,
+    "inputs": "fe7dbaedf5621d334dd04822ff6d8fdf1f582cf2b0f2c1c85620aa3b9f6380d2",
+    "groups": {
+      "claim_short": {
+        "count": 500,
+        "base": 98.0,
+        "split": 98.0,
+        "improved": 0,
+        "worse": 0
+      },
+      "claim_long": {
+        "count": 500,
+        "base": 172.926,
+        "split": 171.822,
+        "improved": 263,
+        "worse": 237
+      },
+      "withdraw_short": {
+        "count": 500,
+        "base": 95.0,
+        "split": 95.0,
+        "improved": 0,
+        "worse": 0
+      },
+      "withdraw_long": {
+        "count": 500,
+        "base": 170.526,
+        "split": 169.446,
+        "improved": 260,
+        "worse": 240
+      }
+    },
+    "elfs": [
+      "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+      "b10f91f5380d155dcce5f0a3ef775ecb04024c552f44839b2a905f42636bce21"
+    ]
+  },
+  "holdout": {
+    "seed": 40502,
+    "inputs": "4170e3bc7924853398ed11cc6c3b9be8809e67f7285f601ecadf99e299315928",
+    "groups": {
+      "claim_short": {
+        "count": 500,
+        "base": 98.0,
+        "split": 98.0,
+        "improved": 0,
+        "worse": 0
+      },
+      "claim_long": {
+        "count": 500,
+        "base": 173.074,
+        "split": 172.114,
+        "improved": 245,
+        "worse": 255
+      },
+      "withdraw_short": {
+        "count": 500,
+        "base": 95.0,
+        "split": 95.0,
+        "improved": 0,
+        "worse": 0
+      },
+      "withdraw_long": {
+        "count": 500,
+        "base": 170.382,
+        "split": 169.446,
+        "improved": 242,
+        "worse": 258
+      }
+    },
+    "elfs": [
+      "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+      "b10f91f5380d155dcce5f0a3ef775ecb04024c552f44839b2a905f42636bce21"
+    ]
+  }
+}

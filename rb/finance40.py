@@ -120,7 +120,7 @@ def overflow_guard(a):
 def lower(a, profile):
     mask = policy(profile)
     ranged = profile == 'range40'
-    blocks = profile in ('blocks40','claim40','compact44')
+    blocks = profile in ('blocks40','claim40','claim-only40','compact44')
     fees = profile != 'compact44'
     flow = blocks or profile in ('flow40','native40')
     native = profile == 'native40'

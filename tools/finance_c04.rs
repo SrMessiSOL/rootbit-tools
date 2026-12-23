@@ -22,7 +22,7 @@ fn main(){
         let mut tx=Transaction::new_with_payer(&[ix],Some(&payer));
         tx.message.recent_blockhash=vm.latest_blockhash();
         let status=match vm.send_transaction(tx){
-            Ok(_)=>0,
+            Ok(meta)=>{if std::env::args().nth(2).as_deref()==Some("--cu"){print!("{} ",meta.compute_units_consumed);} 0},
             Err(e)=>{assert_eq!(e.err,TransactionError::InstructionError(0,InstructionError::Custom(1)));1}
         };
         let a=vm.get_account(&vault).unwrap();
