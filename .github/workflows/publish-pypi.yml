@@ -18,8 +18,8 @@ jobs:
           set -euo pipefail
           mkdir dist
           cd dist
-          wheel=rootbit_solana-3.7.3-py3-none-any.whl
-          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 -o "$wheel" "https://github.com/SrMessiSOL/rootbit-tools/releases/download/v3.7.3/$wheel"
-          echo "61888b9520187e9b197e7826af21c5f5b4e3123d92a8491fa39a6a65920a3d6a  $wheel" | sha256sum -c -
+          wheel=rootbit_solana-4.0.0-py3-none-any.whl
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 -o "$wheel" "https://github.com/SrMessiSOL/rootbit-tools/releases/download/v4.0.0/$wheel"
+          echo "a3dddf53781897cf9d9b0471f77371314863cc112cd1368b87221b66126d9824  $wheel" | sha256sum -c -
       - name: Publish via PyPI Trusted Publishing
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
