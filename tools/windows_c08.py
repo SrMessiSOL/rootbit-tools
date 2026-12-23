@@ -19,7 +19,7 @@ def main(dist):
         return subprocess.check_output(args,cwd=root,env=env,text=True,timeout=90)
     wheel,=dist.glob('*.whl')
     vsix,=dist.glob('*.vsix')
-    manifest=Path(__file__).resolve().parents[1]/'reports/c08/rc1/SHA256SUMS'
+    manifest=Path(__file__).resolve().parents[1]/'reports/c08/4.0.0/SHA256SUMS'
     pins={n:h for h,n in (line.split() for line in manifest.read_text().splitlines())}
     for file in (vsix,wheel):
         if hashlib.sha256(file.read_bytes()).hexdigest()!=pins[file.name]:

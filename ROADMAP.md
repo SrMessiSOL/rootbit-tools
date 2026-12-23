@@ -12,9 +12,9 @@ Este documento fija el alcance aprobado por el fundador. El orden de las ocho fa
 4. Conservar el registro de avances en [STATUS.md](STATUS.md). En cada entrega informar qué cambió, qué se probó, qué falta y cuál es el próximo criterio. Las tareas ajenas al plan quedan en espera. Los cambios de alcance, orden, umbrales o excepciones requieren decisión explícita del fundador registrada con motivo y consecuencias.
 5. Seguridad, correcciones que preserven la integridad de los resultados y recuperación de fallos tienen prioridad. Mantener aislamiento, firmas, revisión y aprobación del responsable. Pasar un control local no autoriza publicar, fusionar, desplegar ni firmar transacciones.
 
-## Decisión de secuencia dentro de 4.0
+## Decisión del fundador · 2026-12-23
 
-El fundador indicó continuar el roadmap y dejar para más adelante las metas pendientes de rendimiento. El [control de C06](reports/c06/control/README.md) permite iniciar C07 dentro de 4.0. Se conserva C06 abierto con sus umbrales y la reproducción pendiente de Crust. Esta decisión no autoriza cerrar 4.0, publicar ni fusionar cambios.
+El fundador pidió trasladar formalmente los objetivos pendientes de C06 para preparar la versión estable sin condicionar su distribución al rendimiento competitivo. C06 conserva la reproducción de la comparación realizada. O04 incorpora las metas pendientes en 4.4, después de las optimizaciones del compilador. Los umbrales originales se mantienen. El [control de C06](reports/c06/control/README.md) utiliza el ELF anterior de Crust y registra un empate. Este cambio no acredita las metas de O04 ni autoriza fusionar o publicar.
 
 ## 4.0 · Consolidación y estabilidad
 
@@ -23,7 +23,7 @@ El fundador indicó continuar el roadmap y dejar para más adelante las metas pe
 - [x] C03 Congelar ABI 1.0 con esquema, validador, clientes y pruebas independientes de interoperabilidad. Distinguir paridad de bytes, ejecución y estado. | reports/c03/README.md
 - [x] C04 Completar la verificación pendiente del divisor y las rutas financieras, uniendo modelos, instrucciones, invariantes y supuestos. Documentar cobertura y límites. | reports/c04/README.md
 - [x] C05 Separar las optimizaciones de Claim y Remove Liquidity, resolver regresiones conocidas y generalizar los pases fuera del programa financiero fijado. | reports/c05/verified/README.md
-- [ ] C06 Consolidar benchmarks reproducibles. Medir un único ELF inferior a 6.000 bytes, media inferior a 100 CU y 14/14 victorias estrictas con 100.000 casos nuevos por operación, 12 participantes, hashes y resultados por entrada. Comparar la misma semántica y validar la referencia de Crust.
+- [x] C06 Consolidar benchmarks reproducibles con un único ELF de Rootbit inferior a 6.000 bytes, 100.000 casos nuevos por operación, 12 participantes, semántica comparable, hashes y resultados por entrada. Identificar la versión de cada referencia y separar mediciones de declaraciones externas. | reports/c06/control/README.md
 - [ ] C07 Extender las pruebas CPI y Token-2022 a implementaciones externas comparables. Publicar metodología, cobertura y límites de las comparaciones por separado.
 - [ ] C08 Cerrar sin regresiones funcionales conocidas, con 100 % de builds oficiales reproducibles y versiones públicas coherentes. Preparar revisión, notas, recuperación y publicación autorizada de la versión estable.
 
@@ -50,6 +50,7 @@ El fundador indicó continuar el roadmap y dejar para más adelante las metas pe
 - [ ] O01 SSA, análisis global de flujo de datos, registros, constantes, código muerto, expresiones comunes y optimización entre funciones.
 - [ ] O02 Rangos, superoptimización de bloques, perfiles, presupuestos verificables y objetivos compute, size y balanced. Rechazar candidatos sin equivalencia demostrada.
 - [ ] O03 Evaluar programas arbitrarios propios y externos con métodos independientes y medir también tiempo de compilación. Completar catálogo P1.
+- [ ] O04 Cumplir las metas trasladadas desde C06. Validar independientemente la referencia de Crust de 9.952 bytes fijada en reports/c06/control/README.md. Medir en un único ELF de Rootbit inferior a 6.000 bytes una media inferior a 100 CU y 14/14 victorias estrictas sin empates. Usar 100.000 casos nuevos por operación, 12 participantes, semántica comparable, hashes y resultados por entrada.
 
 ## 4.5 · Desarrollo con IA
 

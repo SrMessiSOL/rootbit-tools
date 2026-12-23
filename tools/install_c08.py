@@ -18,7 +18,7 @@ def verify(old,dist,pip):
             'f95de0109fc16948d9f384ab3e4cb029cd8e1407d1e385d3ed99903f49e19b4a','starter pin')
     candidate = json.loads((ROOT/'versions.json').read_text())['compiler']
     hashes = {name:h for h,name in (x.split() for x in
-              (ROOT/'reports/c08/rc1/SHA256SUMS').read_text().splitlines())}
+              (ROOT/'reports/c08/4.0.0/SHA256SUMS').read_text().splitlines())}
     pins = {'3.7.3':PINS['3.7.3'],candidate:hashes[f'rootbit_solana-{candidate}-py3-none-any.whl']}
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
