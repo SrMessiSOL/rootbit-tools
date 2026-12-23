@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+import tempfile
 from pathlib import Path
 from .language import check,ident
 from .codec import MAX_SOURCE
@@ -32,8 +33,11 @@ accept
     (folder/'tests/cases.json').write_text(json.dumps([case],indent=2)+'\n')
     (folder/'.gitignore').write_text('/build/\n')
 
-def check_lock(base):
+def check_lock(base, *, source=None):
     """Check every lock entry, including dependencies not imported by main."""
+    if source is not None:
+        check(source.resolve().parent == base.resolve() / 'src',
+              '--locked expects a source file in this project’s src directory')
     entries = lock(base)
     for name,digest in entries.items():
         data = read(local(base,'vendor/'+digest+'.root'))
@@ -45,10 +49,18 @@ def local(base,rel):
     check(p.resolve().is_relative_to(base.resolve()),'path outside project')
     return p
 
+def unique_entries(pairs):
+    result = {}
+    for name, value in pairs:
+        check(name not in result, 'duplicate entry: ' + name)
+        result[name] = value
+    return result
+
+
 def lock(base):
     meta=json.loads(read(local(base,MANIFEST)))
     check(isinstance(meta,dict) and isinstance(meta.get('name'),str),'invalid project')
-    deps=json.loads(read(local(base,LOCK)))
+    deps=json.loads(read(local(base,LOCK)), object_pairs_hook=unique_entries)
     check(isinstance(deps,dict) and len(deps)<=64,'invalid lock')
     for k,v in deps.items():
         ident(k)
@@ -67,6 +79,7 @@ def change(base,source=None,remove=None):
     deps=lock(base)
     if source:
         key=ident(source.stem)
+        check(key in deps or len(deps)<64,'too many packages')
         data=read(source)
         digest=validate(data)
         path=local(base,'vendor/'+digest+'.root')
@@ -78,8 +91,15 @@ def change(base,source=None,remove=None):
     else:
         check(remove in deps,'unknown package')
         del deps[remove]
-    check(len(deps)<=64,'too many packages')
-    local(base,LOCK).write_text(json.dumps(deps,sort_keys=True,indent=2)+'\n')
+    target = local(base, LOCK)
+    encoded = (json.dumps(deps, sort_keys=True, indent=2) + '\n').encode()
+    if target.read_bytes() == encoded:
+        return
+    # A same-directory replacement preserves the previous lock on write failure.
+    with tempfile.TemporaryDirectory(dir=base) as tmp:
+        staged = Path(tmp) / LOCK
+        staged.write_bytes(encoded)
+        staged.replace(target)
 
 def source(path, *, text=None):
     if text is None: text=read(path).decode()

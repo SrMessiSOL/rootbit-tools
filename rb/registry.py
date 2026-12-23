@@ -1,7 +1,7 @@
 """Static registry client. No network unless the user supplies an HTTPS URL."""
 import json,re,tempfile,pkgutil
 from pathlib import Path
-from .project import validate,read,change,MAX_SOURCE
+from .project import validate,read,change,MAX_SOURCE,unique_entries
 from .language import check,ident
 
 def fetch(base,file):
@@ -22,14 +22,14 @@ def fetch(base,file):
         return data
 
 def index(base):
-    entries=json.loads(fetch(base,'index.json'))
+    entries=json.loads(fetch(base,'index.json'), object_pairs_hook=unique_entries)
     check(isinstance(entries,dict) and len(entries)<=2000,'invalid registry index')
     for spec,h in entries.items():
         check(re.fullmatch(r'[a-z][a-z0-9_]{0,47}@[0-9]+\.[0-9]+\.[0-9]+',spec),'invalid registry package')
         check(isinstance(h,str) and re.fullmatch('[a-f0-9]{64}',h),'invalid digest')
     return entries
 
-def install(folder,base,spec,pin=None):
+def install(folder,base,spec,pin=None, *, quiet=False):
     versions=index(base)
     check(spec in versions,'expected an exact name@version from the registry')
     digest=versions[spec]
@@ -42,4 +42,5 @@ def install(folder,base,spec,pin=None):
         f=Path(tmp)/(name+'.root')
         f.write_bytes(data)
         change(folder,source=f)
-    print(spec,digest)
+    if not quiet:
+        print(spec,digest)

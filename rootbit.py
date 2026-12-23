@@ -11,6 +11,9 @@ from rb import legacy, project, registry, client
 import sys
 
 def main():
+    if sys.argv[1:2] == ["pkg"]:
+        from rb.packages import run
+        return run(sys.argv[2:])
     if sys.argv[1:2] == ["quickstart"]:
         from rb.quickstart import run
         return run(sys.argv[2:])
@@ -34,7 +37,7 @@ def main():
     if sys.argv[1:2] and sys.argv[1] in ("fmt","lint"):
         from rb.style import run
         raise SystemExit(run(sys.argv[1:]))
-    if sys.argv[1:]==["test"]:
+    if sys.argv[1:] in (["test"], ["test", "--locked"]):
         sys.argv.extend(["src/main.root","tests/cases.json"])
     if sys.argv[1:]==["lsp"]:
         from rb.lsp import serve
@@ -57,7 +60,7 @@ def main():
         return
     commands=("verify","doctor","packages","install","new","add","remove","deps","build","check")
     cmd=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in commands else None
-    parser = argparse.ArgumentParser(description=f"Rootbit {__version__} direct sBPFv3 compiler. Commands: quickstart DIR [--json], activity, claim, inspect, scan, index, fmt [--check], lint [--json], doctor, play, lsp, test [SOURCE CASES], debug, trace, template, devnet, restore, audit-deps, verify [FILE], verify-wide, packages, install NAME@VERSION, new DIR, add LIB.root, remove NAME, deps, build [FILE], check [FILE]")
+    parser = argparse.ArgumentParser(description=f"Rootbit {__version__} direct sBPFv3 compiler. Commands: pkg (--help for package management), quickstart DIR [--json], activity, claim, inspect, scan, index, fmt [--check], lint [--json], doctor, play, lsp, test [SOURCE CASES], debug, trace, template, devnet, restore, audit-deps, verify [FILE], verify-wide, packages, install NAME@VERSION, new DIR, add LIB.root, remove NAME, deps, build [FILE], check [FILE]")
     parser.add_argument("--version", action="version",version=f"Rootbit {__version__}")
     parser.add_argument("src", type=Path, nargs="?" if cmd in ("build","check","deps","packages","doctor","verify") else None,default=Path("src/main.root"))
     parser.add_argument("--compact-errors",action="store_true",help="merge built-in failure codes into status 1")
@@ -112,7 +115,11 @@ def main():
     parser.add_argument("--manifest",action="store_true",help="write an adjacent .manifest.json during ELF build")
     parser.add_argument("--program",help="compare a verified rebuild with a deployed program")
     parser.add_argument("--network",choices=("mainnet-beta","devnet"))
+    parser.add_argument("--locked", action="store_true",
+                        help="check every locked dependency before build or check")
     args = parser.parse_args(sys.argv[2:] if cmd else sys.argv[1:])
+    if args.locked and cmd not in ("build", "check"):
+        parser.error("--locked requires build, check or test")
     if args.ratio40 and args.finance40:
         parser.error("choose --ratio40 or --finance40")
     if args.manifest and (cmd!="build" or args.emit!="so"):
@@ -146,6 +153,8 @@ def main():
         if args.against and cmd!="verify":raise ValueError("--against requires verify")
         p = args.src
         base=Path.cwd()
+        if args.locked:
+            project.check_lock(base, source=p)
         if cmd=="doctor":
             from importlib.util import find_spec
             result = dict(compiler=__version__, python=sys.version.split()[0],

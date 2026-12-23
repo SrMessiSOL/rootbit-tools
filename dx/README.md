@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.1.0.dev1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.1.0.dev2. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -25,6 +25,24 @@ rootbit play
 If the archive tool did not preserve executable permissions, use `python3 /absolute/path/to/rootbit` instead. The generated program bounds an amount at one million, proves that its double fits within two million, and writes to a signed program-owned account. The fixture expects 42 for 21. The verify command checks the declared proof obligation and compares the rebuilt ELF. It does not certify arbitrary on-chain behavior.
 
 The playground starts on a random loopback port. Open the printed address, choose Bounded quote, Counter or Fee range, then compile with Ctrl+Enter or Cmd+Enter. Inspect the assembly, cost profile, interface or JavaScript SDK. The download is an ELF. The playground does not sign or deploy transactions.
+
+## Package commands in the 4.1 development build
+
+From a project directory, try the following offline workflow.
+
+```sh
+rootbit pkg search units
+rootbit pkg install units@0.9.0
+rootbit pkg list --json
+rootbit pkg verify
+rootbit check --locked
+rootbit build --locked
+rootbit test --locked
+```
+
+Commit Rootbit.json and Rootbit.lock. The lock maps library names to content hashes. Keep local libraries available in vendor or a matching registry. Use `rootbit pkg restore` to fetch missing files by their locked content. It leaves modified files untouched and fails on mismatches. The bundled catalog is the default. An explicit HTTPS install needs a separately trusted `--sha256` pin.
+
+Use `rootbit pkg add library.root` for a local library and `rootbit pkg remove library` to unpin it. Removal keeps the cached bytes. Run one package writer at a time. Lock updates replace the file atomically. The lock format stays compatible with 4.0. The optional `--locked` checks every entry, including unused packages, and requires the source under the current project's src directory. It never restores dependencies.
 
 ## Packages and templates
 

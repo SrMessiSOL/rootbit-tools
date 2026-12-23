@@ -105,7 +105,7 @@ def simulate(c,binary,case,step=False,trace_limit=100000):
     check(total<=case.get('max_local_cu',100000),'CU budget exceeded')
     return dict(status=r[0],state=actual,local_cu=total,by_section=counts,steps=trace)
 
-def packages(restore,base):
+def packages(restore,base, *, quiet=False):
     root=Path.cwd()
     deps=project.lock(root)
     for name,h in deps.items():
@@ -116,6 +116,8 @@ def packages(restore,base):
             path.parent.mkdir(exist_ok=True)
             with path.open('xb') as f:f.write(data)
         check(project.validate(project.read(path))==h,'invalid vendor file')
+    if quiet:
+        return deps
     print(json.dumps(deps))
 
 def devnet(tx):
@@ -153,7 +155,11 @@ def run(argv):
     p.add_argument('folder',type=Path)
     sub.add_parser('devnet').add_argument('--simulate',type=Path)
     for name in ('restore','audit-deps'):sub.add_parser(name).add_argument('--registry',default='builtin')
+    sub.choices['test'].add_argument('--locked', action='store_true',
+        help='validate all dependencies in Rootbit.lock before testing')
     a=parser.parse_args(argv)
+    if a.cmd == 'test' and a.locked:
+        project.check_lock(Path.cwd(), source=a.source)
     if a.cmd=='devnet':return devnet(a.simulate)
     if a.cmd=='template':
         src=pkgutil.get_data('rb','templates/'+a.name+'.root')
