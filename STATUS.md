@@ -11,7 +11,7 @@
 | [rootbit-tools](https://github.com/SrMessiSOL/rootbit-tools) | DX 1.2, CLI 3.7.3 | Herramientas distribuidas |
 | [PyPI](https://pypi.org/project/rootbit-solana/3.7.3/) | 3.7.3 | El workflow de publicación conserva la versión y el hash ya revisados |
 | [VSIX](https://github.com/SrMessiSOL/rootbit-tools/releases/tag/vscode-v3.7.2) | 3.7.2 | Descarga pública en GitHub |
-| [Candidato local](versions.json) | CLI 4.0.0.dev6, DX 1.3, VSIX 3.8.0, ABI 1 draft 2 | Combinación local sin publicar |
+| [Candidato local](versions.json) | CLI 4.0.0.dev6, DX 1.3, VSIX 3.8.0, ABI 1.0 | Combinación local sin publicar |
 
 La matriz local registra versiones de componentes independientes. El compilador sigue definiendo la versión del wheel mediante rb.__version__. El empaquetado valida que el contenido de la CLI, las guías, la extensión y el kit corresponda a esta matriz. La matriz inicial es histórica. El perfil nativo local pasó a ABI 1.0 en C03.
 [Reproducción local y ensayo de migración](reports/consolidation/README.md). Dos exportaciones limpias coincidieron en los ocho hashes. El proyecto de prueba compiló, pasó su prueba y se verificó con Z3.
@@ -25,7 +25,7 @@ La matriz local registra versiones de componentes independientes. El compilador 
 - [C05 cerrado para las regresiones históricas](reports/c05/verified/README.md). bands40 recupera ambas operaciones con prioridad. Pierde en 72 casos de frontera. reuse40 conserva el orden y evita esas pérdidas frente a dev6. Regresión 82/82. Perfiles experimentales separados.
 - C06 sigue abierto. [Control de 12 participantes](reports/c06/control/README.md) con reuse40 y Crust de 10.184 bytes. 106,72 CU, 5.984 bytes, 13/14 y empate en Vault Coverage. Faltan la reproducción de Crust de 9.952 bytes, la media inferior a 100 CU y el 14/14 estricto.
 - C07 completó las [pruebas locales de CPI y Token-2022](reports/c07/four/README.md) con Rootbit, C, Rust y Pinocchio. Las referencias son de los mantenedores. La publicación continúa pendiente por decisión del fundador.
-- C08 requiere evidencia de toda la distribución, revisión y decisión del fundador.
+- C08 inició la [verificación de la distribución preliminar](reports/c08/README.md). Siete paquetes y el archivo de hashes coinciden entre dos exportaciones. Las 24 compilaciones reproducen los ELF fijados. Faltan verificar la distribución estable y sus canales públicos, la revisión y la autorización.
 
 ## Cambios del plan
 
