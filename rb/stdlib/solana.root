@@ -1,0 +1,5 @@
+# Integer lamports and slots. Checked subtraction rejects insufficient funds.
+fn spendable(balance,reserve) = balance - reserve
+fn after_transfer(balance,quantity,fee) = balance - quantity - fee
+fn slot_age(current,observed) = current - observed
+fn slot_deadline(start,duration) = start + duration

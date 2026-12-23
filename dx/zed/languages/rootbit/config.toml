@@ -1,0 +1,4 @@
+name = "Rootbit"
+grammar = "rootbit"
+path_suffixes = ["root"]
+line_comments = ["# "]

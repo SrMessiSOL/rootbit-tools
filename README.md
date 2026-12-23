@@ -1,6 +1,6 @@
-# Rootbit Developer Experience 1.2
+# Rootbit Developer Experience 1.3 preview
 
-For Rootbit 3.7.3. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 3.8.0.dev1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -30,9 +30,30 @@ The bounded and amounts folders under starters (dx/starters in the source tree) 
 
 ## Editing and testing
 
-Install the VSIX using VS Code's Install from VSIX command. Point the machine setting rootbit.compiler at your trusted executable. Open trusted projects only. Try rbcounter, rbguard and rbpost snippets. Hover shows the declaration in the current buffer. Navigation and diagnostics do not resolve cross-file dependencies. Use rootbit check for the full project. Editors with LSP support can launch `rootbit lsp` over stdio.
+Install the VSIX using VS Code's Install from VSIX command. Point the machine setting rootbit.compiler at your trusted executable. Open trusted projects only. Try rbcounter, rbguard and rbpost snippets. Hover shows the declaration in the current buffer. Diagnostics use the active buffer only. Use rootbit check for the full project. Editors with LSP support can launch `rootbit lsp` over stdio. In an LSP client, Find References lists uses in the open buffer, including qualified fields such as `config.fee`. It skips comments, quoted text and ambiguous declarations. This is lexical navigation within a single file.
 
 Use the language guide and specification included with this kit. The generated Tree-sitter parser provides editor structure. The compiler remains authoritative. The TextMate grammar is the syntax-highlighting asset for VS Code and the proposed GitHub integration.
+
+## Editor preview
+
+VS Code and LSP clients offer formatting, references, rename and keyword suggestions. Format edits require the same encoded IR. Rename applies only to unambiguous declarations in standalone, compiling programs and validates the edited buffer. Review edits before saving. In a project with a bundled package, open the matching vendor file as well as src/main.root to jump to definitions and complete names such as `sol::slot_age`. The server checks the open vendor bytes against the bundled digest. It does not read workspace files or resolve arbitrary dependencies.
+
+Load dx/rootbit.lua from a trusted Neovim 0.11+ configuration. For Zed, use Install Dev Extension with dx/zed for experimental syntax highlighting. Zed needs access to the pinned grammar repository. The local VSIX uses rootbit-local and is a development build.
+
+## Solana library preview
+
+Run `rootbit install solana@0.1.0` in a project and place the following in src/main.root. Run `rootbit check` and `rootbit build` before adapting the fixture.
+
+```text
+program ledger
+use solana as sol
+input balance:u64 reserve:u64
+account state signer mut owned value:u64
+state.value = sol::spendable(balance,reserve)
+accept
+```
+
+The library also provides after_transfer(balance,quantity,fee), slot_age(current,observed) and slot_deadline(start,duration). These use checked u64 arithmetic. The caller supplies actual amounts and slots. These helpers neither transfer funds nor query the network.
 
 ## Formatting and diagnostics
 
