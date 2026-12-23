@@ -20,7 +20,7 @@ La matriz local registra versiones de componentes independientes. El compilador 
 
 ## Evidencia y bloqueos
 
-- C03 sigue abierto hasta resolver diferencias de especificación, completar los archivos referenciados por el ABI y verificar la interoperabilidad.
+- C03 sigue abierto hasta resolver diferencias de especificación, completar los archivos referenciados por el ABI y verificar la interoperabilidad. [Primer ensayo de clientes](reports/c03/README.md) con JavaScript, Rust y referencia Python.
 - C04 y C05 siguen abiertos. El [informe dev6](reports/4.0-dev6/README.md) limita las afirmaciones de equivalencia y muestra una regresión de Remove Liquidity.
 - C06 sigue abierto. El candidato midió 106,96 CU, 5.992 bytes y 13/14 contra la referencia disponible. Falta reproducir el ELF de Crust de 9.952 bytes.
 - C07 sigue abierto. Las siete [cargas de CPI](reports/4.0-dev6/cpi.csv) corresponden a Rootbit.
