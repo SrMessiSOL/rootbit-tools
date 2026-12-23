@@ -29,17 +29,19 @@ def sources(folder):
             and p.relative_to(folder).parts[0]!='build'}
 
 
-def run(root):
-    public, candidate = PINS
-    wheels = {v:root/f'rootbit_solana-{v}-py3-none-any.whl' for v in PINS}
+def run(root, pins=PINS, installed=None):
+    public, candidate = pins
+    wheels = {v:root/f'rootbit_solana-{v}-py3-none-any.whl' for v in pins}
     for version, wheel in wheels.items():
-        require(digest(wheel.read_bytes()) == PINS[version], 'wheel pin mismatch')
+        require(digest(wheel.read_bytes()) == pins[version], 'wheel pin mismatch')
         with ZipFile(wheel) as archive:
             require(not archive.testzip(), 'corrupt wheel')
 
     def cli(version, directory, *args, negative=False):
         boot = 'import sys; sys.path.insert(0,sys.argv.pop(1)); import rootbit; rootbit.main()'
-        child = subprocess.run([sys.executable,'-ISB','-c',boot,str(wheels[version]),*args],
+        command = ([installed[version]] if installed else
+                   [sys.executable,'-ISB','-c',boot,str(wheels[version])])
+        child = subprocess.run([*command,*args],
                                cwd=directory, env={'PATH':'/usr/bin:/bin','HOME':'/nonexistent'},
                                stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
         if negative:
@@ -49,7 +51,7 @@ def run(root):
             raise ValueError((version,args,child.stderr.decode()))
         return child.stdout
 
-    report = {'wheel_sha256':PINS,'projects':{}}
+    report = {'wheel_sha256':pins,'projects':{}}
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         cli(public,t,'new','fresh')
