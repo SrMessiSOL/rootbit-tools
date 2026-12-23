@@ -16,7 +16,7 @@
 La matriz local registra versiones de componentes independientes. El compilador sigue definiendo la versión del wheel mediante rb.__version__. El empaquetado valida que el contenido de la CLI, las guías, la extensión y el kit corresponda a esta matriz. El ABI sigue en borrador.
 [Reproducción local y ensayo de migración](reports/consolidation/README.md). Dos exportaciones limpias coincidieron en los ocho hashes. El proyecto de prueba compiló, pasó su prueba y se verificó con Z3.
 
-[C01 cerrado localmente](reports/c01/README.md). La fuente de integración es SrMessiSOL/rootbit. El candidato permanece separado hasta revisión. C02 comienza con vectores de compatibilidad de IR.
+[C01 cerrado localmente](reports/c01/README.md). La fuente de integración es SrMessiSOL/rootbit. El candidato permanece separado hasta revisión. [C02 en curso](reports/c02/README.md). Tres vectores históricos de IR 6.1 y pruebas de errores de formato. Faltan semántica, tipos y diagnósticos.
 
 ## Evidencia y bloqueos
 
