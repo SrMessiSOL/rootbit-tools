@@ -24,6 +24,7 @@ def pack(name, files):
 
 
 def main():
+    versions = json.loads((ROOT/'versions.json').read_text())
     subprocess.run([sys.executable,'-ISB','tools/package.py'],cwd=ROOT,check=True)
     version = json.loads((ROOT/'editor/package.json').read_bytes())['version']
     vsix = 'rootbit-'+version+'.vsix'
@@ -31,6 +32,9 @@ def main():
         'protocols/rootbit-abi-1/README.md','dx/linguist/README.md','dx/linguist/languages.yml')}
     files.update({'rootbit':'dist/rootbit',vsix:'dist/'+vsix})
     files['rootbit.cmd']='dx/rootbit.cmd'
+    for name in ("SHA256SUMS","schema.json","check.py","check.mjs","transfer.root","transfer.idl.json","vectors.json","vault.root","execute.rs","Cargo.toml","Cargo.lock","replay.py"):
+        path = "protocols/rootbit-abi-1/" + name
+        files[path] = path
     extras = []
     for project in ('amounts','bounded'):
         base = 'dx/starters/'+project+'/'
@@ -52,7 +56,15 @@ def main():
               'src/tree_sitter/alloc.h','src/tree_sitter/array.h','src/tree_sitter/parser.h'):
         files['tree-sitter-rootbit/'+p]='tree-sitter-rootbit/'+p
     files.update({p.name:p for p in extras})
-    kit = pack('rootbit-dx-1.2.zip',files)
+    for asset in ('rootbit.lua','zed/extension.toml','zed/languages/rootbit/config.toml',
+                  'zed/languages/rootbit/highlights.scm','linguist/candidates.py','linguist/snapshot.py'):
+        files['dx/'+asset]='dx/'+asset
+    for name in ('classic', 'fees', 'mint', 'burn', 'custody_classic', 'custody_fees', 'epoch_fee'):
+        path = 'verified/tokens/'+name+'.root'
+        files[path] = path
+    files['versions.json']='versions.json'
+    kit = pack('rootbit-dx-'+versions['dx']+'.zip',files)
+    subprocess.run([sys.executable,'-ISB','tools/check_versions.py'],cwd=ROOT,check=True)
     artifacts = [kit,DIST/'rootbit',DIST/vsix,*extras]
     (DIST/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in artifacts))
 

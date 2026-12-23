@@ -1,0 +1,3 @@
+# Rootbit development
+
+Apply the parent security and contribution policies. Read ROADMAP.md and STATUS.md before planning work. Run `python3 -I tools/roadmap.py` and work within the first incomplete phase. Map each change to a criterion. Preserve test and benchmark evidence and update STATUS.md. An early finish opens the next phase immediately once all criteria have evidence. A calendar target cannot override a gate. Record explicit owner decisions before modifying scope, sequence, targets or exceptions. Run `python3 -I tools/roadmap.py --require VERSION` before proposing a milestone as complete. The local checklist checks structure and file presence only. Review the evidence independently. No automatic publication, integration, deployment or transaction signing.

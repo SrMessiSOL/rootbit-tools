@@ -1,0 +1,39 @@
+{
+  "calls": {
+    "additional_paths": {
+      "93": 1,
+      "100": 2,
+      "118": 6,
+      "125": 6,
+      "324": 1,
+      "379": 1
+    },
+    "targets": {
+      "52": 717,
+      "58": 717,
+      "69": 598,
+      "75": 598,
+      "93": 598,
+      "100": 598,
+      "118": 598,
+      "125": 598,
+      "324": 598,
+      "379": 598
+    }
+  },
+  "elf": "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+  "ir": "e02efffcc3f4895d021aba2a19bfb375e03ba9f76ba2a5dd21e5dde2a2acba7b",
+  "normalization": 69,
+  "pair_paths": {
+    "2": 8,
+    "6": 10
+  },
+  "scope": "Conditional helper composition and caller preconditions. See reports/c04.",
+  "settlements": {
+    "3": 14,
+    "4": 13,
+    "5": 41
+  },
+  "solver": "4.13.4",
+  "wide_slots": 109
+}

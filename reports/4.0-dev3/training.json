@@ -1,0 +1,38 @@
+{
+  "training_seed": "10443294274603112228",
+  "budget": 5999,
+  "profiles": [
+    {
+      "profile": "grid-15",
+      "bytes": 5984,
+      "mean": 107.53542857142857,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "18ca2d18763f3a3feeb65c062cb7544436a663ab7bedcc08591a1caa427b1538",
+      "csv": "07c647aa0c92bf9b251d605c360de9f8dbc548eade19bf6bd1bde83428061303"
+    },
+    {
+      "profile": "grid-1d",
+      "bytes": 5992,
+      "mean": 107.64117857142857,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "13f9825c161f3b53d5cf3451b98034a8bd9e13ee42c6bc5d4679bc234c5252a5",
+      "csv": "a5e6a799b8c8132337d5969bd22eca16e3f0b085c1805d624bbd2392ec7a7b46"
+    },
+    {
+      "profile": "grid-11",
+      "bytes": 5968,
+      "mean": 107.82207142857143,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "299330f9f8349db16aea229f7a7ec106fa294da7978ec78c8836e5713a41c0ac",
+      "csv": "bb5e8bdab9f9e57981e2ab81b073fb46d0a82fda7a36a5caf5d702d8043ad263"
+    }
+  ],
+  "frontier": [
+    "grid-15",
+    "grid-11"
+  ],
+  "selected": "grid-15"
+}

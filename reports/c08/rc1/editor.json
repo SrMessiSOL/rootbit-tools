@@ -1,0 +1,16 @@
+{
+  "editor": "1.105.1",
+  "trusted": true,
+  "extension": "3.8.0",
+  "active": true,
+  "invalid": 1,
+  "corrected": true,
+  "references": 2,
+  "definition": true,
+  "completion": true,
+  "passed": true,
+  "cli": "Rootbit 4.0.0rc1",
+  "python": "3.13.9",
+  "vsix": "8a2de62a42709db61bb673d89a269e6a10828ce9e1bd0ce7df61eb18f0c1a726",
+  "wheel": "9ab847efe236983f65b814463b05ae69fcc310524e20dfc8aee7ed9fb16257a8"
+}

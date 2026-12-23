@@ -1,0 +1,524 @@
+{
+  "seed": "10443294274603112228",
+  "cases_per_operation": 128,
+  "budget": 5999,
+  "profiles": [
+    {
+      "profile": "grid-00",
+      "bytes": 5944,
+      "mean": 109.0859375,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "bba0c18419845b28f60b0b00f9a1e79d3e909604768bd9ad1f62349793fdea42"
+    },
+    {
+      "profile": "grid-01",
+      "bytes": 5984,
+      "mean": 108.5859375,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "c4bcbcdd66620ffeb7039c6bcbf4e1f83b39646cd8e7b1c14b0ed29a6589e68e"
+    },
+    {
+      "profile": "grid-02",
+      "bytes": 5976,
+      "mean": 108.97098214285714,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "328643c322835f4975e69e4d7dc56a18c4efe89fb447c3348c0d6e0ceab3186f"
+    },
+    {
+      "profile": "grid-03",
+      "bytes": 6016,
+      "mean": 108.47098214285714,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "3ea31f41517965e3bbcd18338779b6c4b8707b307913c03ef79b0262b1ac3d50"
+    },
+    {
+      "profile": "grid-04",
+      "bytes": 5960,
+      "mean": 108.90513392857143,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "60cabcbe66004c8ef97001d9f1c6d58e0b9bbecc2a0ab93b522fd606c485ef74"
+    },
+    {
+      "profile": "grid-05",
+      "bytes": 6000,
+      "mean": 108.40513392857143,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "e9bc24efed6ab7da93153536b016786113100373f6bb6a4fe53c868c54c7502e"
+    },
+    {
+      "profile": "grid-06",
+      "bytes": 5992,
+      "mean": 108.79017857142857,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "7c66f0089b856ddeecc697a8f99695d10d9b829ec97cbea46da81f83dd9c57ef"
+    },
+    {
+      "profile": "grid-07",
+      "bytes": 6032,
+      "mean": 108.29017857142857,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "908bc7919619691f331cbea054a38a1d64b173b153116079aa20c543842471ee"
+    },
+    {
+      "profile": "grid-08",
+      "bytes": 5952,
+      "mean": 109.19084821428571,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "ab053a630f72a7e8cdcac8345f0d218b8a75e848ef523dc4dc0cb71b38f5cdcf"
+    },
+    {
+      "profile": "grid-09",
+      "bytes": 5992,
+      "mean": 108.69084821428571,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "3c8e588da35ec4a1d664e6a4999cffab9f62e6aadc68fbcdd599449bf0a13323"
+    },
+    {
+      "profile": "grid-0a",
+      "bytes": 5984,
+      "mean": 109.07589285714286,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "7cb946757c72a6f8c51a8dd6fbe69fc73eb246ffd87a93081a4ed880a74299ad"
+    },
+    {
+      "profile": "grid-0b",
+      "bytes": 6024,
+      "mean": 108.57589285714286,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "1fa6c6665223a3531ab7cfdd9ebc64fe9f39201e82af9967201a451ac7d1d9cd"
+    },
+    {
+      "profile": "grid-0c",
+      "bytes": 5968,
+      "mean": 109.01004464285714,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "e6cadcadd73257162c2f8e76709a7a59915c3c174bdfb04b2274db4b5160d434"
+    },
+    {
+      "profile": "grid-0d",
+      "bytes": 6008,
+      "mean": 108.51004464285714,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "844e755ca2388643232bd73e491ce4b707461b52de808d1ebbaaa1ca825af09d"
+    },
+    {
+      "profile": "grid-0e",
+      "bytes": 6000,
+      "mean": 108.89508928571429,
+      "p95": 256,
+      "maximum": 355,
+      "sha256": "29590dcd151eb72d306bcfbeb04a1d73f1688238fe7dc7cbd1b1ef7035798ec7"
+    },
+    {
+      "profile": "grid-0f",
+      "bytes": 6040,
+      "mean": 108.39508928571429,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "cbcbf2e2ef63d64494de431fe6973ba27006cf4706ab7b4b179e73b88fccb50a"
+    },
+    {
+      "profile": "grid-10",
+      "bytes": 5936,
+      "mean": 108.39397321428571,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "45f8a8b088e0924caafad226e13f3dd34b9a81ef53dab7169659ebcab9ef5126"
+    },
+    {
+      "profile": "grid-11",
+      "bytes": 5968,
+      "mean": 107.89397321428571,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "299330f9f8349db16aea229f7a7ec106fa294da7978ec78c8836e5713a41c0ac"
+    },
+    {
+      "profile": "grid-12",
+      "bytes": 5968,
+      "mean": 108.27901785714286,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "b62b2cfba0ced884aadf9e9700c4b21ffc4dc378b9413954b25f8bce43f9ceea"
+    },
+    {
+      "profile": "grid-13",
+      "bytes": 6000,
+      "mean": 107.77901785714286,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "68323dbda9c0d1dc1725676757ef9d38505175371a771a5760236635f122254b"
+    },
+    {
+      "profile": "grid-14",
+      "bytes": 5952,
+      "mean": 108.21316964285714,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "24c4c2e03b467d42810219db3aa4beac5cac44cf51c1a67325dbf69fde353a05"
+    },
+    {
+      "profile": "grid-15",
+      "bytes": 5984,
+      "mean": 107.71316964285714,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "18ca2d18763f3a3feeb65c062cb7544436a663ab7bedcc08591a1caa427b1538"
+    },
+    {
+      "profile": "grid-16",
+      "bytes": 5984,
+      "mean": 108.09821428571429,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "e527b02ce26cdfb3acf9c17170e6922734ee02a2766ec2dd8973f4cadaf76810"
+    },
+    {
+      "profile": "grid-17",
+      "bytes": 6016,
+      "mean": 107.59821428571429,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "6d5065b8e25478d84ae3de8932dd37f8852af82bceadb1e1bf3df2a257c1db9f"
+    },
+    {
+      "profile": "grid-18",
+      "bytes": 5944,
+      "mean": 108.49888392857143,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "e6b90ef43df5b26bbbd4ec1452d91dd17db9b52bc7a24c087659db00b60498c8"
+    },
+    {
+      "profile": "grid-19",
+      "bytes": 5976,
+      "mean": 107.99888392857143,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "7c9cf5fae175647ee32bb2150f03f42de6971437d604c0cfa3427173d75e9c29"
+    },
+    {
+      "profile": "grid-1a",
+      "bytes": 5976,
+      "mean": 108.38392857142857,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "a3bfd11b2c9dc057b678b485f5246f0d2173c2abdab175875c068241479bb27f"
+    },
+    {
+      "profile": "grid-1b",
+      "bytes": 6008,
+      "mean": 107.88392857142857,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "ec9c4321d6b568a487e74286a402140a032622a52abea51599ea1390601806d5"
+    },
+    {
+      "profile": "grid-1c",
+      "bytes": 5960,
+      "mean": 108.31808035714286,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "38267891d4496e6fd53c57f758088a40652c8dfe953e00e2695c7ad1d7f97af3"
+    },
+    {
+      "profile": "grid-1d",
+      "bytes": 5992,
+      "mean": 107.81808035714286,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "13f9825c161f3b53d5cf3451b98034a8bd9e13ee42c6bc5d4679bc234c5252a5"
+    },
+    {
+      "profile": "grid-1e",
+      "bytes": 5992,
+      "mean": 108.203125,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "977ee8534e86aef39ff6f983d755e626b7e0168e507885a5334bea662b221898"
+    },
+    {
+      "profile": "grid-1f",
+      "bytes": 6024,
+      "mean": 107.703125,
+      "p95": 255,
+      "maximum": 355,
+      "sha256": "549152fd740350581c6ad035bd1ace538ae9fdb21660d41c080206d0614a94ab"
+    },
+    {
+      "profile": "grid-20",
+      "bytes": 5952,
+      "mean": 109.55245535714286,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "891d0ece5caf07e8396ff51d3a08c57b974f69d95710b292fc3df0365551a473"
+    },
+    {
+      "profile": "grid-21",
+      "bytes": 5992,
+      "mean": 109.05245535714286,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "b0c21e46b368ebe159088a24d92dda55d819141470065a944a6cd34baad5484b"
+    },
+    {
+      "profile": "grid-22",
+      "bytes": 5984,
+      "mean": 109.45089285714286,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "294ecd060a1873d511085815a875afe8c9e7d787248b391494b0251d5242abf2"
+    },
+    {
+      "profile": "grid-23",
+      "bytes": 6024,
+      "mean": 108.95089285714286,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "4d1a83348f124bed9ce0c2bbf793fcc6ddcd000ad4ed88cc7f5dcdf0b1a30adb"
+    },
+    {
+      "profile": "grid-24",
+      "bytes": 5968,
+      "mean": 109.37165178571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "d53c56b80774bf093f4a4059ba4ce3f48c21c23410ed4184fbb6d8c0e262341f"
+    },
+    {
+      "profile": "grid-25",
+      "bytes": 6008,
+      "mean": 108.87165178571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "56415311372d8f85ec248c7c88dd7d9d610abe281e9bc9a1fe18697400786c05"
+    },
+    {
+      "profile": "grid-26",
+      "bytes": 6000,
+      "mean": 109.27008928571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "6e0e7938bbeedc808172e92a707edc641353bfb596f54f1f0eeb5d793058e52b"
+    },
+    {
+      "profile": "grid-27",
+      "bytes": 6040,
+      "mean": 108.77008928571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "ad7ee0948c5e5bbd166792adbb2ef3e8989a96b6aee189b44603d768a81d91bb"
+    },
+    {
+      "profile": "grid-28",
+      "bytes": 5960,
+      "mean": 109.65736607142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "aa7463b51e44f8b745434165406247afca9fa5d7c4a6b6142e24a41391b5cbe9"
+    },
+    {
+      "profile": "grid-29",
+      "bytes": 6000,
+      "mean": 109.15736607142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "7ca3650812cb480e74fe142e9e9a618b4316ece1b0d90cba8f8b25985a4e1f70"
+    },
+    {
+      "profile": "grid-2a",
+      "bytes": 5992,
+      "mean": 109.55580357142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "7ccf5bbf09c50232221d7fc73129a6b6006c22eeb07853c49921a447ce39baa3"
+    },
+    {
+      "profile": "grid-2b",
+      "bytes": 6032,
+      "mean": 109.05580357142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "5dcca44d72e4a9c377ece158aa42786e77e5109d0ca43f7f2a7f054ad66f8fa9"
+    },
+    {
+      "profile": "grid-2c",
+      "bytes": 5976,
+      "mean": 109.4765625,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "3fe1c4df84df88d2fa796309541d6c0cbda9729f78a58fab696266be5b3c4d84"
+    },
+    {
+      "profile": "grid-2d",
+      "bytes": 6016,
+      "mean": 108.9765625,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "7295c150fd8a2e5ba7faeaad19d9f24c72eee9c454613e6bffe57cb2640ad361"
+    },
+    {
+      "profile": "grid-2e",
+      "bytes": 6008,
+      "mean": 109.375,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "32c1375d0b1a82633c3badf997ae53e73231d403e364b820095546639a6be91a"
+    },
+    {
+      "profile": "grid-2f",
+      "bytes": 6048,
+      "mean": 108.875,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "779c7ace9f1e57d6d6ab35df56fbd053d02dfefc9a0c1178c8c95318ac55638d"
+    },
+    {
+      "profile": "grid-30",
+      "bytes": 5944,
+      "mean": 108.86049107142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "45ba3d0e3d42a34f38be8b7f04f6567cade06a2dc56979670d608c851746e5df"
+    },
+    {
+      "profile": "grid-31",
+      "bytes": 5976,
+      "mean": 108.36049107142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "2e23e0f228a147c5a34035f799dcec06e7a877af7b62ef19959d2ccd206200df"
+    },
+    {
+      "profile": "grid-32",
+      "bytes": 5976,
+      "mean": 108.75892857142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "c834c1132c205d2dac42412f89c95107f58eb91b1a6c106d87f888368695057c"
+    },
+    {
+      "profile": "grid-33",
+      "bytes": 6008,
+      "mean": 108.25892857142857,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "47a112d9208aa9f705a20669c69e5c30424418a5e414ceba4c668a16470ab07e"
+    },
+    {
+      "profile": "grid-34",
+      "bytes": 5960,
+      "mean": 108.6796875,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "7c8bd39a2c4105d1b9a498a513f838cb013302ee418751130a9da22c55aa9543"
+    },
+    {
+      "profile": "grid-35",
+      "bytes": 5992,
+      "mean": 108.1796875,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "414336a2169565f206a211f3731a2314dcdb812a577a3babdc044ab806edb10c"
+    },
+    {
+      "profile": "grid-36",
+      "bytes": 5992,
+      "mean": 108.578125,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "2506960508c41ea395ac636cde7a5e7b2b239e85913a5c86b11f1a768dee698d"
+    },
+    {
+      "profile": "grid-37",
+      "bytes": 6024,
+      "mean": 108.078125,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "58a3a491710e6f9ce94e405f0cd38551b9d6ab9c97828e4fe230346a049d0fae"
+    },
+    {
+      "profile": "grid-38",
+      "bytes": 5952,
+      "mean": 108.96540178571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "4158f57132603061561a1afc7d1843e150e646d0fe0fbf95b9428f8d8f2b8e3c"
+    },
+    {
+      "profile": "grid-39",
+      "bytes": 5984,
+      "mean": 108.46540178571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "3fc8684b8cfe1bb88bfcf15db8c9e86ff74c511d8b51c56178e4958786ae4967"
+    },
+    {
+      "profile": "grid-3a",
+      "bytes": 5984,
+      "mean": 108.86383928571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "2a8a3ad51abbfa3df7e2b69d314a27d795551831ed134be87ad2861011fc28a5"
+    },
+    {
+      "profile": "grid-3b",
+      "bytes": 6016,
+      "mean": 108.36383928571429,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "6169021691d2ebc116dce4f8791bfde3ea5a42b2029e9940a2928d3f0dee6053"
+    },
+    {
+      "profile": "grid-3c",
+      "bytes": 5968,
+      "mean": 108.78459821428571,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "61a52a68f04856e01d42ced3865eba158b94d83a8abb34afa6e84ca2cbea1f85"
+    },
+    {
+      "profile": "grid-3d",
+      "bytes": 6000,
+      "mean": 108.28459821428571,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "5b814ff18c4c1eb579abc742512507a50cc4703faf002cdd32f074b316ea6ad5"
+    },
+    {
+      "profile": "grid-3e",
+      "bytes": 6000,
+      "mean": 108.68303571428571,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "dd85857f13c1e79a5555c260a92a5d888aeef26676e7cde24841ac7b0c251e6e"
+    },
+    {
+      "profile": "grid-3f",
+      "bytes": 6032,
+      "mean": 108.18303571428571,
+      "p95": 261,
+      "maximum": 362,
+      "sha256": "4989028d5f359a9a4216cc69b44ef4dd3c7ecccc94ca6a9d5e87168c81daaea6"
+    }
+  ],
+  "finalists": [
+    "grid-15",
+    "grid-1d",
+    "grid-11"
+  ]
+}

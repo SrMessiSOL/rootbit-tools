@@ -1,0 +1,15 @@
+operation,Rootbit measured,Crust reported
+Wallet,54.4637,56.1339
+Claim,129.4303,118.0417
+Swap (input fee),153.0729,176.6595
+Swap (output fee),155.0397,172.694
+Add Liquidity,263.1298,273.9527
+Remove Liquidity,166.8572,156.7933
+Pump Curve,93.4719,94.3517
+Fee Schedule,125.9843,125.1431
+Vesting,50.5333,52.4384
+Vault Coverage,50.0,50.0
+Rent Transition,56.1256,60.6494
+Compute Budget,61.9714,66.4595
+Priority Cost,82.0,88.0
+Block Fit,52.4096,54.4096

@@ -1,6 +1,6 @@
 # rootbit-abi-1 · native instruction profile
 
-Draft 2 for interoperability testing. This document defines the native instruction subset of the compiler manifest. A conforming producer or consumer MUST implement the rules below. The profile does not claim support for every compiler extension. The fixture is an encoding example, not a deployed transfer program.
+Version 1.0 of the native profile, frozen locally for review. This document defines the native instruction subset of the compiler manifest. A conforming producer or consumer MUST implement the rules below. The profile does not claim support for every compiler extension. The fixture is an encoding example, not a deployed transfer program.
 
 ## Manifest
 
@@ -20,44 +20,22 @@ Reject missing values, out-of-range integers, lossy numeric conversions and keys
 
 ## Accounts and errors
 
-Emit one meta per account in array order. Use `signer` and `writable` booleans, never inferred privileges. If present, flags must agree with these fields. Require distinct names and distinct 32-byte keys. Address resolution, account storage, signing and PDA derivation are outside this profile. This profile uses externally supplied keys, null or absent addresses, and no PDA definitions. Draft 2 also accepts fixed account layouts. Fields have unique names other than `key` and `owner`, explicit byte offsets and nonoverlapping regions within the declared size. Field types follow the input width rules. The `owned` flag describes an ownership check and adds no transaction privileges. Program ID is supplied separately.
+Emit one meta per account in array order. Use `signer` and `writable` booleans, never inferred privileges. If present, flags must agree with these fields. Require distinct names and distinct 32-byte keys. Address resolution, account storage, signing and PDA derivation are outside this profile. This profile uses externally supplied keys, null or absent addresses, and no PDA definitions. The profile accepts fixed account layouts. Fields have unique names other than `key` and `owner`, explicit byte offsets and nonoverlapping regions within the declared size. Field types follow the input width rules. The `owned` flag describes an ownership check and adds no transaction privileges. Program ID is supplied separately.
 
 `errors` is an optional object mapping names to distinct compiler-defined custom codes in [16, 2147483647]. Preserve codes exactly. Never add 6000. Zero denotes success. Codes 1 through 15 are reserved by Rootbit. Preserve unrecognized numeric failures. Message-bearing lists and codes outside the custom range may be tested as adapter extensions but cannot be claimed as source round trips.
 
-## Conformance
+## Frozen limits and conformance
 
-With Python 3.10+ and jsonschema 3.2+ installed, from the project root, run `python3 protocols/rootbit-abi-1/check.py`. It checks the vectors independently, reproduces the manifest from source, and exercises negative cases. With Node.js installed, run `python3 protocols/rootbit-abi-1/check.py --client` to compare generated JavaScript as well. Only run the compiler and clients from a trusted checkout.
+The schema and semantic checks together define validity. Instruction length and account size are bounded to 32767 bytes. Account and input names must be disjoint. A layout with no fields uses absent, null or zero size. The manifest validator accepts nonoverlapping sparse regions. The reference encoder writes zeroes into gaps. Generate SDKs from packed compiler source only. The positional Rust client assumes packed order. Unknown extensions require separate negotiation. Changes incompatible with this wire format require a new format identifier.
 
-The reference example uses a high-bit quantity to detect accidental signed conversion. Compare byte length, every byte, each ordered meta and all error mappings separately. Third-party implementations can consume the JSON files without running Rootbit tooling. Report the producer revision, fixture revision, client language and unsupported features. Incompatible wire changes require a new format identifier.
+From the compiler source root with Python 3.10+, jsonschema and Node 22 available, set P=protocols/rootbit-abi-1 and run
 
-Thanks to Solizardking for documenting the Crust adapter and proposing a pinned replay in [issue 27](https://github.com/SrMessiSOL/rootbit/issues/27).
+    python3 "$P/check.py" --manifest "$P/transfer.idl.json"
+    python3 "$P/check.py" --client
+    python3 tools/interop_c03.py
+    cargo build --offline --locked --manifest-path "$P/Cargo.toml" --target-dir /tmp/rootbit-c03
+    python3 "$P/replay.py" /tmp/rootbit-c03/debug/execute
 
-## Interoperability replay
+Use an empty private target directory and the reviewed offline crate cache. The last two steps require Rust and the locked LiteSVM dependencies. The archived kit includes the profile files. The full replay needs the compiler source checkout. The vault is a test of encoding and state transitions. It does not bind the owner argument to a signer or verify the bump. Do not deploy it as a custody program.
 
-The Crust [v2 vectors](https://github.com/Solizardking/Crust/blob/df615812097fbf4ccc3faedf44d5445e94801685/fixtures/rootbit-abi-1/v2/expected-vectors.json) are a second conformance target. Account data uses `holder` at offset 9 because `owner` is reserved for account metadata. The instruction input at offset 9 may still be named `owner`. The three native error codes stay at 16, 17 and 18. Lists with message strings and renumbered errors belong to an adapter.
-
-An independent Rootbit declaration compiled on ec5fd4d and the private candidate produced the same 1,513-byte JSON as Crust v2 (SHA-256 `5e0403671df2250ee5ce96f05740bb9e0979e336c6e620519879ed81519c522b`). Both generated JavaScript clients matched the 41 wire bytes, four ordered account keys and eight signer/writable flags. This check covers the published data. It does not certify a Crust executable or prove vault behavior.
-
-### Draft for a joint replay
-
-Crust, Rattle, Sated and other clients can implement the same data-only test. Generate a receipt independently from the pinned fixture and record the client version and commit separately. Compare against `receipt.json` with `python3 protocols/rootbit-abi-1/replay.py --peer FILE`. The command rebuilds the Rootbit client and compares its JavaScript output to a Python encoder before checking the peer file. Only JSON data crosses the boundary. Reject duplicate keys, preserve boolean flags and decimal u64 strings, and compare arrays in order. Object field order and whitespace are immaterial.
-
-The 32 cases cross eight amounts (including neighbors of 2^53) with four bump bytes. Each uses 32 owner bytes of 0x42 and four distinct account keys. Report any mismatch with case index, field, expected and actual values. Only the single published Crust vector has been compared externally by data. The remaining cases await an independent receipt.
-
-### Input-only exchange
-
-Run `python3 protocols/rootbit-abi-1/replay.py --inputs-only` from the repository root to reproduce [peer-inputs.json](peer-inputs.json) as canonical JSON. Compare parsed values, since whitespace and object order can differ. The file contains ordered account identities and arguments only. Derive privileges, wire bytes and errors independently from the pinned manifest. Return the receipt as data, with the client revision separately. The peer checker identifies the first mismatching field by path without printing peer values. Runtime execution remains a separate check.
-
-### Standalone vault reference
-
-From the repository root, emit the vault manifest and run the reference in a separate offline environment containing only the reference script, manifest and input file. The reference uses Python's standard binary packing and reads no generated client or expected receipt. It covers this pinned vault only. Transfer the output as JSON for comparison.
-
-```sh
-python3 rootbit.py protocols/rootbit-abi-1/vault.root --emit idl -o vault.idl
-python3 -ISB protocols/rootbit-abi-1/reference.py vault.idl protocols/rootbit-abi-1/peer-inputs.json > reference.json
-python3 protocols/rootbit-abi-1/replay.py --peer reference.json
-```
-
-Agreement tests encoding, account order, privileges and error identifiers. Execution results and third-party interoperability require separate evidence.
-
-For local negative checks, run `python3 test_reference.py /absolute/path/to/vault.idl` in this directory. The standalone encoder rejects duplicate JSON fields, altered manifest bytes, account reordering, oversized integers, noncanonical keys and boolean bumps.
+The reference encoder, JavaScript and Rust each provide instruction data. The Rust runtime oracle constructs ordered metas independently. The separate client test checks account order and privileges. No signature verification, PDA derivation or network interaction is included. Custom statuses and account bytes are checked separately. Thanks to Solizardking for proposing a pinned replay in [issue 27](https://github.com/SrMessiSOL/rootbit/issues/27).

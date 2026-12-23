@@ -344,7 +344,7 @@ class Compiler(Assembler):
                 from .division import emit
                 emit(self,node,env,depth)
                 return
-            if name.removesuffix("_compat") in ("has_extension","extension_u8","extension_u64"):
+            if name.removesuffix("_compat") in ("has_extension","extension_u8","extension_u16","extension_u64"):
                 tlv.emit(self,node)
                 return
             check(name in self.p.functions, f"unknown function '{name}'")
@@ -367,6 +367,12 @@ class Compiler(Assembler):
             op = OPS[type(node.op)]
             saved = self.frame
             self.value(node.left, env, depth+1)
+            # Keep the left operand's evaluation and all of its checked failures.
+            if (self.modern and isinstance(node.right, ast.Constant)
+                    and type(node.right.value) is int
+                    and ((node.right.value == 0 and op in ('+', '-', '|', '^'))
+                         or (node.right.value == 1 and op in ('*', '/')))):
+                return
             safe = self.modern and not env and opt.bounds(node,self.facts) is not None
             if safe and isinstance(node.right,ast.Constant) and 0<=node.right.value<2**31:
                 self.alu(op,2,node.right.value)

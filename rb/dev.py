@@ -72,8 +72,9 @@ def simulate(c,binary,case,step=False,trace_limit=100000):
             pc,r[6:10]=frames.pop()
             continue
         if op==0xbc:r[d]=r[s]&0xffffffff
-        elif op==0xc5:
-            if (r[d] ^ (1<<63)) < (rhs ^ (1<<63)):pc+=off
+        elif op in (0xc5,0x65,0x75):
+            left,right=r[d] ^ (1<<63),rhs ^ (1<<63)
+            if {0xc5:left<right,0x65:left>right,0x75:left>=right}[op]:pc+=off
         elif op==0xbf:r[d]=r[s]
         elif op==0xb7:r[d]=imm&MASK
         elif op==0x18:

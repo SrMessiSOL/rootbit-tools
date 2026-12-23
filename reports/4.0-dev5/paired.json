@@ -1,0 +1,10 @@
+{
+  "previous_mean": 107.30360642857143,
+  "previous_p95": 254,
+  "previous_maximum": 552,
+  "outcomes": [
+    300000,
+    1000000,
+    100000
+  ]
+}

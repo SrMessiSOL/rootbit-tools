@@ -1,0 +1,8 @@
+{
+  "trees_per_balance": 15,
+  "combinations": 225,
+  "minimum": 50,
+  "maximum": 50,
+  "fixed": 38,
+  "scope": "Checked add/subtract trees with one guard per operation, unchanged loader and output ABI"
+}

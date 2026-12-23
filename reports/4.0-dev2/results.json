@@ -1,0 +1,119 @@
+{
+  "samples_per_operation": 100000,
+  "inputs": {
+    "31960883445933814": "8bf6c003f152c6eaeba8c4a66e188568430d07f926926fd0b4e92838a93c4e0e",
+    "417377041738378891": "4b31efad4a0f2cb347e2079dc1e2323d7156c903e60465f7c41b477cdd0fabc2",
+    "350521161203545497": "7689b499d1376b34973625b2112f719d323d12df0a595d25821881fa589a0fa8",
+    "706357946404269794": "1f4aefcab7546a67861c8d4fb1d19a9c6af2ee2b7eeb4923e8a86f8e1b6760df",
+    "751263618167278972": "edd83209dedf65a6cf19a2bf8b61df7c3c2e8d9eb0dcc708388352f58ec62278",
+    "125851250931849076": "f6b08be7a670e7906ecc3d8d84d4fdaf3e57363fe11525f761864f62331c725f",
+    "899852802333276411": "a6753dca5ea2e505805d748abbe46f943d2d53e2db06821dc4d80454d79364ee",
+    "975716103381911649": "609b251ee10904df004b41bcf4a07e49694a166a105ecf0e045f1c32ec29c8b5",
+    "97538011018681592": "90f3571d1d2f95a88dc36195e91476a80d637db26087aabca58d4efb45a93ac1",
+    "2841993361233931": "fa37719bb69d718660622fefe058d3e953b7b4aeec56cd95cd3097a4e1300699"
+  },
+  "results": [
+    {
+      "name": "Rootbit",
+      "mean": 108.46991285714286,
+      "p95": 254,
+      "maximum": 539,
+      "bytes": 5984,
+      "sha256": "c4bcbcdd66620ffeb7039c6bcbf4e1f83b39646cd8e7b1c14b0ed29a6589e68e"
+    },
+    {
+      "name": "Crust",
+      "mean": 154.39551428571428,
+      "p95": 400,
+      "maximum": 849,
+      "bytes": 10184,
+      "sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1"
+    },
+    {
+      "name": "Lean-SVM",
+      "mean": 424.0462435714286,
+      "p95": 937,
+      "maximum": 5203,
+      "bytes": 20904,
+      "sha256": "e81be091eaf8b7435ec86585ca1e2c53fea8c2bef007aaacd978961b24a1f2a8"
+    },
+    {
+      "name": "Optimized Rust",
+      "mean": 742.088725,
+      "p95": 2274,
+      "maximum": 15085,
+      "bytes": 14824,
+      "sha256": "d36f6528189837423039e68184a1553ee6ef02a8b80680bc062738af61016361"
+    },
+    {
+      "name": "Optimized C",
+      "mean": 751.4120435714286,
+      "p95": 2269,
+      "maximum": 15214,
+      "bytes": 15792,
+      "sha256": "3756c94993691ea0fe37c23762048eb228e50aca31575316cc82eba75fbb5b10"
+    },
+    {
+      "name": "Sated",
+      "mean": 752.4623414285714,
+      "p95": 2293,
+      "maximum": 15662,
+      "bytes": 15672,
+      "sha256": "1c705b517130a3d4b3bfa522814f0aaa5b778dfd1adf72c71c1a6f70f6ebaaed"
+    },
+    {
+      "name": "Quasar",
+      "mean": 762.00435,
+      "p95": 2290,
+      "maximum": 15103,
+      "bytes": 16240,
+      "sha256": "8ca32d23786022ad994bf1c2205b2e52bab76537d5d368f95e487afba292ad19"
+    },
+    {
+      "name": "Pinocchio",
+      "mean": 777.8129235714285,
+      "p95": 2330,
+      "maximum": 15169,
+      "bytes": 15392,
+      "sha256": "ab56632bda4bb7581c19479f6b879fecab49769a11546a05a93dd6bdf7e3f687"
+    },
+    {
+      "name": "Rattle",
+      "mean": 835.754105,
+      "p95": 2285,
+      "maximum": 15597,
+      "bytes": 18104,
+      "sha256": "edd7674f7a6a92f77e28415ce7601cb577e14e04a895cc86a3570e14578a4fdc"
+    },
+    {
+      "name": "TypeSOL",
+      "mean": 848.3716107142857,
+      "p95": 2522,
+      "maximum": 14697,
+      "bytes": 28136,
+      "sha256": "39fb9087ca5a2756e7e644fb8208e4b37c8aa8d4379ff2a4f8e480125c7a05b8"
+    },
+    {
+      "name": "Handwritten sBPF",
+      "mean": 995.6975985714286,
+      "p95": 2722,
+      "maximum": 18160,
+      "bytes": 11288,
+      "sha256": "0d623615b85d3d562a203d612e91ca467d9ca3db0bb4d20f39060812f804e261"
+    },
+    {
+      "name": "Anchor",
+      "mean": 1947.9251914285715,
+      "p95": 3484,
+      "maximum": 16342,
+      "bytes": 87944,
+      "sha256": "d0eb3afe960835d847350191ae2c8b8cbebf52b42136cf216c7afe0728d79377"
+    }
+  ],
+  "outright_operations": 13,
+  "wins_ties_losses": [
+    1213413,
+    129109,
+    57478
+  ]
+}

@@ -14,6 +14,8 @@ def invoke(c, node, env, depth):
     name=node.func.id
     power=name=='pow_scaled'
     check(not node.keywords and len(node.args)==(2 if power else 3),'wrong ratio argument count')
+    from .scale40 import constant_ratio
+    if getattr(c,"ratio40",False) and constant_ratio(c,node,env,depth):return
     if c.fixed and c.specialize and not env and name=="muldiv_strict" and getattr(c,"bounded_ratios",False):
         from .bounded import lower
         if lower(c,node.args,depth):return
@@ -300,6 +302,9 @@ def ratio(c):
         op('+',2,7)
         op('*',0,6)
     c.mark(ready)
+    if getattr(c,"ratio40",False) and c.modern and c.specialize:
+        from .scale40 import corrected_digits
+        return corrected_digits(c,done)
     c.mov(3,4)
     op('/',3,9)
     op('%',4,9)
