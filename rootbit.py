@@ -11,6 +11,9 @@ from rb import legacy, project, registry, client
 import sys
 
 def main():
+    if sys.argv[1:2] and sys.argv[1] in ("inspect","scan","index"):
+        from rb.observatory import main as observe
+        return observe(sys.argv[1:])
     if sys.argv[1:2] and sys.argv[1] in ("fmt","lint"):
         from rb.style import run
         raise SystemExit(run(sys.argv[1:]))
@@ -37,7 +40,7 @@ def main():
         return
     commands=("verify","doctor","packages","install","new","add","remove","deps","build","check")
     cmd=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in commands else None
-    parser = argparse.ArgumentParser(description=f"Rootbit {__version__} direct sBPFv3 compiler. Commands: fmt [--check], lint [--json], doctor, play, lsp, test [SOURCE CASES], debug, trace, template, devnet, restore, audit-deps, verify [FILE], verify-wide, packages, install NAME@VERSION, new DIR, add LIB.root, remove NAME, deps, build [FILE], check [FILE]")
+    parser = argparse.ArgumentParser(description=f"Rootbit {__version__} direct sBPFv3 compiler. Commands: inspect, scan, index, fmt [--check], lint [--json], doctor, play, lsp, test [SOURCE CASES], debug, trace, template, devnet, restore, audit-deps, verify [FILE], verify-wide, packages, install NAME@VERSION, new DIR, add LIB.root, remove NAME, deps, build [FILE], check [FILE]")
     parser.add_argument("--version", action="version",version=f"Rootbit {__version__}")
     parser.add_argument("src", type=Path, nargs="?" if cmd in ("build","check","deps","packages","doctor","verify") else None,default=Path("src/main.root"))
     parser.add_argument("--compact-errors",action="store_true",help="merge built-in failure codes into status 1")
@@ -84,7 +87,14 @@ def main():
     parser.add_argument("--no-opt", action="store_true", help="use the 0.5 code generator")
     parser.add_argument("-o", type=Path)
     parser.add_argument("--emit", choices=["so","rbb","asm","bits","json","idl","mjs","ts","rs"], default="so")
+    parser.add_argument("--manifest",action="store_true",help="write an adjacent .manifest.json during ELF build")
+    parser.add_argument("--program",help="compare a verified rebuild with a deployed program")
+    parser.add_argument("--network",choices=("mainnet-beta","devnet"))
     args = parser.parse_args(sys.argv[2:] if cmd else sys.argv[1:])
+    if args.manifest and (cmd!="build" or args.emit!="so"):
+        parser.error("--manifest needs build --emit so")
+    if (args.program is not None or args.network) and not (cmd=="verify" and args.program and args.network):
+        parser.error("use verify --program ID --network NETWORK")
     if sum((args.speed37,args.lean37,args.balanced37)) > 1:
         parser.error("choose one of --speed37, --lean37 or --balanced37")
     args.compact37 |= args.lean37 or args.speed37 or args.balanced37
@@ -222,6 +232,9 @@ def main():
             import hashlib
             report=dict(compiler.verification,ir_sha256=hashlib.sha256(blob).hexdigest(),
                         elf_sha256=hashlib.sha256(elf).hexdigest(),profile=analyze(compiler))
+            if args.program:
+                from rb.observatory import compare
+                report["deployment"]=compare(args.network,args.program,elf)
             if args.against:
                 if args.against.read_bytes()!=elf:raise ValueError("ELF differs from verified rebuild")
                 report["identical_rebuild"]=True
@@ -246,6 +259,14 @@ def main():
         if cmd=="check":
             print(f"{p} OK")
             return
+        if args.manifest:
+            from rb.observatory import manifest, digest
+            target = out.with_name(out.name+".manifest.json")
+            if target.is_symlink() or target.resolve()==p.resolve():
+                raise ValueError("unsafe manifest destination")
+            report = manifest(blob,result,sys.argv[1:])
+            report["sourceSha256"] = digest(p.read_bytes())
+            target.write_text(json.dumps(report,indent=2)+"\n")
         out.write_bytes(result)
         print(out, len(result), "bytes")
     except (OSError, ValueError, RecursionError, SyntaxError, IndexError, TypeError, AttributeError) as exc:

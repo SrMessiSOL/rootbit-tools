@@ -1,6 +1,6 @@
-# Rootbit Developer Experience 1.1
+# Rootbit Developer Experience 1.2
 
-For Rootbit 3.7.1. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 3.7.2. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -39,3 +39,23 @@ Use the language guide and specification included with this kit. The generated T
 Use Python 3.10 or later on Linux and macOS with the portable rootbit executable. On Windows use rootbit.cmd with the Python launcher. The wheel installs the rootbit command on all three platforms. These builds require Python.
 
 From a project directory, check formatting with `rootbit fmt --check`, then apply it with `rootbit fmt`. Formatting checks encoded IR equality before replacing the file. Run `rootbit lint --json` for style diagnostics and compiler checks. Both commands default to src/main.root and accept multiple explicit .root paths. A nonzero exit signals a diagnostic or failure.
+
+## Observatory 1.0
+
+Run the following in a trusted project. Inspect and scan use read-only public RPC. Verification needs the optional verifier and a program with proof obligations.
+
+```sh
+rootbit build --manifest
+rootbit inspect --network devnet --program "$PROGRAM_ID"
+rootbit verify --network devnet --program "$PROGRAM_ID"
+rootbit scan --network devnet > baseline.json
+rootbit scan --network devnet --previous baseline.json > next.json
+```
+
+Use mainnet-beta for Mainnet. Retain each successful snapshot and compare consecutive scans to index additions, upgrades and disappearances. A missing ID may have changed formats. Polling cannot recover short-lived changes between scans. Never replace a known-good snapshot with a failed scan.
+
+The adjacent .manifest.json records CLI arguments (review paths before sharing), compiler version and source, IR and executable hashes. Keep the source revision, lockfile and compiler artifact for independent reconstruction. The manifest is a local declaration. Only an exact comparison against a trusted rebuild confirms matching bytes. No code is uploaded and the deployed ELF is unchanged.
+
+The detector checks the upgradeable loader, executable pointer, full 120-byte ELF header, code length and zero padding. It does not identify a unique language. The snapshot covers only currently visible matching accounts. RPC filtering, size limits and scan timing affect coverage.
+
+For repeated indexing use `rootbit index --network devnet --directory snapshots --interval 1800`. Use a single writer per network. Omit the interval for one pass. The indexer keeps per-slot history and atomically replaces the cluster JSON after a successful scan. Run once for each network, then review the two current files before copying them to docs/explore in the website repository. Failed scans stop the process. No uploads or background services are enabled by default.
