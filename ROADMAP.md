@@ -16,7 +16,7 @@ Este documento fija el alcance aprobado por el fundador. El orden de las ocho fa
 
 - [x] C01 Definir una fuente canónica y una matriz de versiones entre los repositorios, CLI, PyPI, VSIX, SDK, web y ejemplos. Verificar artefactos reconstruibles y guía de migración. | reports/c01/README.md
 - [x] C02 Estabilizar la semántica, tipos y errores del lenguaje. Documentar la IR binaria, su versión, compatibilidad y vectores de prueba. | reports/c02/README.md
-- [ ] C03 Congelar ABI 1.0 con esquema, validador, clientes y pruebas independientes de interoperabilidad. Distinguir paridad de bytes, ejecución y estado.
+- [x] C03 Congelar ABI 1.0 con esquema, validador, clientes y pruebas independientes de interoperabilidad. Distinguir paridad de bytes, ejecución y estado. | reports/c03/README.md
 - [ ] C04 Completar la verificación pendiente del divisor y las rutas financieras, uniendo modelos, instrucciones, invariantes y supuestos. Documentar cobertura y límites.
 - [ ] C05 Separar las optimizaciones de Claim y Remove Liquidity, resolver regresiones conocidas y generalizar los pases fuera del programa financiero fijado.
 - [ ] C06 Consolidar benchmarks reproducibles. Medir un único ELF inferior a 6.000 bytes, media inferior a 100 CU y 14/14 victorias estrictas con 100.000 casos nuevos por operación, 12 participantes, hashes y resultados por entrada. Comparar la misma semántica y validar la referencia de Crust.
