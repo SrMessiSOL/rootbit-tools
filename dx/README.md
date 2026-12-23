@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.0.0.dev5. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.0.0.dev6. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -123,11 +123,11 @@ The profile checks the exact 3.8 layout before rewriting it. It prioritizes ELF 
 
 Use the canonical financial source and an interpreter with Z3 installed.
 
-    python3 rootbit.py --finance40 flow40 bench38/finance.root -o candidate.so
+    python3 rootbit.py --finance40 claim40 bench38/finance.root -o candidate.so
     python3 -m rb.translation40 bench38/finance.root candidate.so
     python3 rootbit.py build verified/tokens/epoch_fee.root -o epoch.so
     python3 -m rb.epoch40 epoch.so
 
-The 256-profile search varies fee splitting, paired division, zero exits and single-word division. The search also varies zero-period handling and register use for Claim and exponentiation. The flow40 backend uses the grid-d5w arithmetic with a synthesized dispatch and global register liveness. The experimental range40 and native40 profiles change the division strategy. These profiles depend on the pinned finance layout. The translator checks specific paths under documented helper contracts. The epoch verifier covers the pinned example under a successful SPL transfer model.
+The 256-profile search varies fee splitting, paired division, zero exits and single-word division. The search also varies zero-period handling and register use for Claim and exponentiation. The claim40 profile scales both wide ratios once, selects a verified fee layout and shares the false rent exit. The flow40 backend uses the grid-d5w arithmetic with a synthesized dispatch and global register liveness. The experimental range40 and native40 profiles change the division strategy. These profiles depend on the pinned finance layout. The translator checks specific paths under documented helper contracts. The epoch verifier covers the pinned example under a successful SPL transfer model.
 
-See the [measurement report](reports/4.0-dev5/README.md) and [joint replay format](bench38/REPLAY.md) for the comparison scope.
+See the [measurement report](reports/4.0-dev6/README.md) and [joint replay format](bench38/REPLAY.md) for the comparison scope.

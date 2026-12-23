@@ -16,7 +16,9 @@ SEARCH = tuple(f'grid-{mask:02x}' for mask in range(256))
 
 
 def policy(name):
-    if name in ('grid-d5w','range40','flow40','native40'):
+    if name == "claim40":
+        return 0xd7
+    if name in ('grid-d5w','range40','flow40','native40','blocks40','compact44'):
         return 0x1d5
     if name == "grid-15p":
         return 0x15

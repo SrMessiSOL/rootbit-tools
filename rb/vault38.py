@@ -90,3 +90,34 @@ def compare_checked_sums():
     # Static costs per side. The same argument applies to both balances.
     return dict(status='proved',sum_adds=2,overflow_guards=2,
                 balance_guards=1,final_subtract=1,checked_subtract_cost=6)
+
+
+def search_checked_vault(binary):
+    """Enumerate checked reduction trees for the two independent balances."""
+    from functools import lru_cache
+    # A subset without the balance sums liabilities. A subset containing
+    # balance 0 subtracts the other subtree. Each operation needs a guard.
+    @lru_cache(None)
+    def plans(mask):
+        if mask.bit_count()==1:return [(0,str(mask.bit_length()-1))]
+        result=[]
+        for left in range(1,mask):
+            if left&mask!=left or not left&(mask&-mask):continue
+            for x,a in plans(left):
+                for y,b in plans(mask^left):
+                    op='-' if mask&1 else '+'
+                    result.append((x+y+2,'('+a+op+b+')'))
+        return result
+    # Checked addition cannot reject a valid sum because every partial sum
+    # is nonnegative and bounded by the full liability sum. Checked
+    # subtraction fails iff the current balance cannot fund that subtree.
+    compare_checked_sums()
+    result=validate(binary)
+    groups=result['instruction_counts']
+    fixed=sum(groups[k] for k in ('loader','inputs','dispatch','stores','result'))
+    plans_one=plans(15)
+    costs=[fixed+a+b for a,_ in plans_one for b,_ in plans_one]
+    check(min(costs)==result['success_instructions'],'revisit vault lowering')
+    return dict(trees_per_balance=len(plans_one),combinations=len(costs),
+                minimum=min(costs),maximum=max(costs),fixed=fixed,
+                scope='Checked add/subtract trees with one guard per operation, unchanged loader and output ABI')

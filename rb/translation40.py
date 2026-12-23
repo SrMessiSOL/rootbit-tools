@@ -30,6 +30,12 @@ def validate(blob, binary):
         solver.add(path,z.Not(condition))
         check(solver.check()==z.unsat,'unproved translation obligation')
 
+    # On the long path only, normalize the shared multiplier and divisor
+    # with k=floor(MAX/d). Both uses are in floor division, so cancel k.
+    # r2 is dead at exit from this pattern. No other use of the scaled
+    # values is allowed before the second call.
+    scale=[(183,2,0,-1),(63,2,0,0),(47,32,0,0),(47,41,0,0)]
+    scaled=False
     counts = {}
     for selector in (2,6):
         a,b,c,d,e,f,g,h,i = z.Ints('a b c d e f g h i')
@@ -50,7 +56,18 @@ def validate(blob, binary):
                 op,pair,off,k = code[pc]
                 dest,src = pair&15,pair>>4
                 pc += 1
-                if op==0x79:
+                if code[pc-1:pc+3]==scale:
+                    check(code[pc+3:pc+8]==[(191,146,0,0),(191,99,0,0),(191,6,0,0),
+                                             (191,4,0,0),(183,5,0,0)]
+                          and code[pc+9:pc+14]==[(123,1,104,0),code[pc+10],
+                              (191,146,0,0),(191,131,0,0),(191,100,0,0)]
+                          and code[pc+10][:2]==(173,112)
+                          and code[pc+8][:2]==code[pc+14][:2]==(133,16),'scaled call pattern')
+                    prove(path,z.And(r[0]>0,r[9]>=0,r[9]<=r[0],r[0]<2**64))
+                    scaled=True
+                    pc+=3
+                    r.pop(2,None)
+                elif op==0x79:
                     check(src==1,'bad source')
                     r[dest]=data[off]
                 elif op==0xbf:
@@ -119,7 +136,12 @@ def validate(blob, binary):
         pattern=[(0xbf,source*16+target,0,0),(0xb5,target,3,10000000),
                  (0x37,target,0,10),(7,target,0,1500000),(5,0,3,0),
                  (0x37,target,0,2),(0xb5,target,1,2500000),(0xb7,target,0,2500000)]
-        check(sum(code[j:j+8]==pattern for j in range(len(code)))==1,'fee split mismatch')
+        from .blocks40 import fee_words
+        alternative=[pattern[0],*fee_words(target,True)]
+        check(sum(code[j:j+8] in (pattern,alternative) for j in range(len(code)))==1,'fee split mismatch')
+        if any(code[j:j+8]==alternative for j in range(len(code))):
+            from .blocks40 import select_fee
+            check(select_fee(),'unverified fee layout')
     n=z.Int('fee')
     low=z.If(n/2<=2500000,n/2,2500000)
     prove(z.And(n>=0,n<=890000000),z.If(n<=10000000,low,n/10+1500000)==
@@ -146,7 +168,12 @@ def validate(blob, binary):
         factor=10**18
         prove(z.And(n>=500000,n<=890000000),z.And(
               n*(factor//10**9)<2**64, (n*factor)/factor==n))
-    return dict(direct_exponent=direct,zero_period_shortcut=fast,ir=IR,elf=sha256(binary).hexdigest(),vault=result,
+    if scaled:
+        a,d,k,y,q,rem=z.Reals('scale_a scale_d scale_k scale_y scale_q scale_rem')
+        prove(z.And(a>=0,d>=1,d<2**64,a<=d,k>=1,d*k<2**64,
+                    a*y==q*d+rem,rem>=0,rem<d),
+              z.And(a*k<2**64,(a*k)*y==q*(d*k)+rem*k,rem*k>=0,rem*k<d*k))
+    return dict(shared_scaling=scaled,direct_exponent=direct,zero_period_shortcut=fast,ir=IR,elf=sha256(binary).hexdigest(),vault=result,
                 pair_terminal_paths=counts,fee_splits=2,
                 assumptions=['valid single-account loader after the entry guards',
                              'pinned floor quotient helper contracts and local-call register restoration',

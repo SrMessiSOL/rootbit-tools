@@ -12,8 +12,10 @@ def compare(folder, report, previous, output):
     pin=next(r for r in old['results'] if r['name']=='Rootbit')
     new=json.loads((report/'results.json').read_text())
     current=next(r for r in new['results'] if r['name']=='Rootbit')
+    baseline='dev5' if (report/'dev5.txt').exists() else 'dev4'
+    version='dev6' if baseline=='dev5' else 'dev5'
     logs={}
-    for file,tag in [('dev4.txt','dev4'),('receipts.txt','rootbit')]:
+    for file,tag in [(baseline+'.txt',baseline),('receipts.txt','rootbit')]:
         rows=[line.split() for line in (report/file).read_text().splitlines()]
         logs[tag]={s:(p,h) for s,n,p,h in rows if n==tag}
         require(set(logs[tag])==set(new['inputs']) and len(logs[tag])==10)
@@ -22,9 +24,9 @@ def compare(folder, report, previous, output):
     for seed,h in new['inputs'].items():
         path=folder/seed
         require(digest(path/'full.csv')==h)
-        for tag,data in [('dev4',pin),('rootbit',current)]:
+        for tag,data in [(baseline,pin),('rootbit',current)]:
             require(logs[tag][seed]==(data['sha256'],digest(path/(tag+'.csv'))))
-        with (path/'dev4.csv').open() as f,(path/'rootbit.csv').open() as g:
+        with (path/(baseline+'.csv')).open() as f,(path/'rootbit.csv').open() as g:
             require(next(f)==next(g))
             count=0
             for oldrow,newrow in zip(csv.reader(f),csv.reader(g),strict=True):
@@ -42,7 +44,7 @@ def compare(folder, report, previous, output):
     with (report/'operations.csv').open() as f:
         ops=list(csv.DictReader(f))
     writer=csv.writer(output,lineterminator='\n')
-    writer.writerow(['operation','dev4','dev5','faster','equal','slower'])
+    writer.writerow(['operation',baseline,version,'faster','equal','slower'])
     for op,(a,b,*counts) in zip(ops,totals,strict=True):
         require(b/100000==float(op['Rootbit']))
         writer.writerow([op['operation'],a/100000,b/100000,*counts])

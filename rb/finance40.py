@@ -120,10 +120,12 @@ def overflow_guard(a):
 def lower(a, profile):
     mask = policy(profile)
     ranged = profile == 'range40'
-    flow = profile in ('flow40','native40')
+    blocks = profile in ('blocks40','claim40','compact44')
+    fees = profile != 'compact44'
+    flow = blocks or profile in ('flow40','native40')
     native = profile == 'native40'
     if ranged or flow:
-        profile = 'paired-shift'
+        profile = 'scaled-shift' if mask & 2 else 'paired-shift'
     if profile in SEARCH or profile in ('grid-15p','grid-d5w'):
         profile = 'scaled-shift' if mask & 2 else 'paired-shift'
     if profile == "paired-fast":
@@ -156,6 +158,9 @@ def lower(a, profile):
     if flow:
         from .flow40 import optimize
         optimize(c)
+        if blocks:
+            from .blocks40 import lower as blocks_lower
+            blocks_lower(c,fees)
     if native:
         # Keep native division adjacent to the overflow guard. The old
         # high-limb and sign tests apply only when the high limb is nonzero.

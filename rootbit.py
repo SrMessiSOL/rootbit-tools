@@ -73,7 +73,7 @@ def main():
     parser.add_argument("--finance38",action="store_true",help="compact paired financial quotients with standard entry checks")
     parser.add_argument("--finance39",action="store_true",help="verified compact financial profile (requires Z3)")
     from rb.profiles40 import ALL as finance_profiles, SEARCH
-    parser.add_argument("--finance40", choices=finance_profiles+SEARCH+('grid-15p','grid-d5w','range40','flow40','native40'), metavar='PROFILE', help="4.0 ratio backend for the finance suite (requires Z3)")
+    parser.add_argument("--finance40", choices=finance_profiles+SEARCH+('grid-15p','grid-d5w','range40','flow40','native40','blocks40','claim40','compact44'), metavar='PROFILE', help="4.0 ratio backend for the finance suite (requires Z3)")
     parser.add_argument("--bounded37",action="store_true",help="range-checked shared finance37 lowering")
     parser.add_argument("--shared37",action="store_true",help="share the compact finance37 short quotient")
     parser.add_argument("--zero-entry37",action="store_true",help="experimental finance37 only, requires zeroed r0 at invocation")

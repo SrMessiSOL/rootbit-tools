@@ -1,0 +1,47 @@
+{
+  "training_seed": "10443294274603112228",
+  "budget": 5999,
+  "profiles": [
+    {
+      "profile": "flow40",
+      "bytes": 5976,
+      "mean": 107.21655,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "cd55d7c230fdf7c463fad88e67652adf5f6f3699cd7bc2332469ce51599961ee",
+      "csv": "0088ff979ac9829711d646486b582c2bd7279e1a7c71b13e1929ec276977025f"
+    },
+    {
+      "profile": "blocks40",
+      "bytes": 5968,
+      "mean": 106.98344285714286,
+      "p95": 256,
+      "maximum": 483,
+      "sha256": "7f9a61765a7fa3c77ff2a3824aed527ce06a5bde31e96d9df8937e8180f603ed",
+      "csv": "e38efa202276aa7a9adeaa118b3fdef8eb5f10c8134163fe162a8a56fe776c96"
+    },
+    {
+      "profile": "claim40",
+      "bytes": 5992,
+      "mean": 106.94471428571428,
+      "p95": 256,
+      "maximum": 483,
+      "sha256": "2f0be9f62c2bbb8255f87ade4891155ffe81cbc3f236014beb87d85f9f120c0a",
+      "csv": "966645dc99ea060a296532af77c050ff24e1d725d5d3e37ac661b1a928c7918c"
+    },
+    {
+      "profile": "compact44",
+      "bytes": 5968,
+      "mean": 107.14512142857143,
+      "p95": 257,
+      "maximum": 484,
+      "sha256": "44a70bb9693f73f390dd9d3dc7129ca2015f75f1a2f4d12097b138b2151634bd",
+      "csv": "26ea7b1c433b4f713a2b781f532d33558999dab87b2c986590c6162354731699"
+    }
+  ],
+  "frontier": [
+    "blocks40",
+    "claim40"
+  ],
+  "selected": "claim40"
+}
