@@ -70,3 +70,23 @@ def validate(binary):
     check(solver.check()==z.unsat,'vault equivalence failed or inconclusive')
     return dict(status='proved',selector=10,success_instructions=steps, instruction_counts=groups,
                 scope='Valid single-account loader image, arbitrary u64 inputs, guards, six writes and explicit success')
+
+
+def compare_checked_sums():
+    """Compare accumulating liabilities against subtracting each liability."""
+    import z3 as z
+    balance,x,y,w=z.Ints('balance x y w')
+    limit=1<<64
+    first=(x+y)%limit
+    total=(first+w)%limit
+    accepted=z.And(first>=x,total>=first,balance>=total)
+    solver=z.Solver()
+    solver.set(timeout=5000)
+    for value in (balance,x,y,w):
+        solver.add(value>=0,value<limit)
+    solver.add(z.Or(accepted!=(balance>=x+y+w),
+                    z.And(accepted,(balance-total)%limit!=balance-x-y-w)))
+    check(solver.check()==z.unsat,'checked sums equivalence inconclusive')
+    # Static costs per side. The same argument applies to both balances.
+    return dict(status='proved',sum_adds=2,overflow_guards=2,
+                balance_guards=1,final_subtract=1,checked_subtract_cost=6)

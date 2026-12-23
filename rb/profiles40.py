@@ -10,10 +10,14 @@ ALL = BASE + PAIRED + ('paired-fast',)
 
 # Bits toggle fee inlining, common scaling, short/long zero exits,
 # affine fee splitting and immediate single-word division.
-SEARCH = tuple(f'grid-{mask:02x}' for mask in range(64))
+# Bit 6 skips zero periods. Bit 7 uses in-place complements and passes
+# the power exponent in its existing register.
+SEARCH = tuple(f'grid-{mask:02x}' for mask in range(256))
 
 
 def policy(name):
+    if name == "grid-d5w":
+        return 0x1d5
     if name == "grid-15p":
         return 0x15
     return int(name[5:],16) if name in SEARCH else 0

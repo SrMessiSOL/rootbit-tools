@@ -234,7 +234,8 @@ def lower(c,binary):
                             mask = policy(profile)
                             a=compact39(a, inline_fees=profile=='paired-fast' or bool(mask & 1),
                                         affine=bool(mask & 16), single=bool(mask & 32),
-                                        zero_power=profile=='grid-15p')
+                                        zero_power=profile=='grid-15p' or bool(mask & 64),
+                                        direct_power=bool(mask & 128))
                             if getattr(c,"finance40",None):
                                 from .finance40 import lower as lower40
                                 a=lower40(a,c.finance40)

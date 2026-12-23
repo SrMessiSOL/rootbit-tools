@@ -20,7 +20,7 @@ def fee_split(c, src, dst, suffix):
     c.mark('end_'+suffix)
 
 
-def lower(a, *, inline_fees=False, affine=False, single=False, zero_power=False):
+def lower(a, *, inline_fees=False, affine=False, single=False, zero_power=False, direct_power=False):
     check(sha256(elf(a.encode_linked()[0])).hexdigest() ==
           'adbcc9a99f268d5729c836012c919f541703b5289dacf9cd4cb4ab2512109267',
           'unsupported finance39 layout')
@@ -28,6 +28,16 @@ def lower(a, *, inline_fees=False, affine=False, single=False, zero_power=False)
     pos = {}
     for pc, ins in enumerate(a.insns):
         pos[pc] = len(out.insns)
+        if direct_power:
+            # Only one call site in the pinned image. r4 holds the exponent
+            # and is untouched until the callee consumes it.
+            if pc == 182:
+                check(ins[:3] == (0xbf,3,4), 'unexpected power argument')
+                continue
+            if pc == 595:
+                check(ins[:3] == (0xbf,8,3), 'unexpected power entry')
+                out.mov(8,4)
+                continue
         if zero_power and pc == 177:
             # k=0 gives exactly 10^18 before rescaling. r3 still holds b.
             out.branch("==",4,0,"L57")

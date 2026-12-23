@@ -57,6 +57,12 @@ def validate(blob, binary):
                     r[dest]=r[src]
                 elif op==0xb7:
                     r[dest]=z.IntVal(k)
+                elif op==0x87:
+                    check((dest,src,off,k)==(8,0,0,0),'unexpected negation')
+                    r[8]=(-r[8])%(1<<64)
+                elif op==0x0f:
+                    check((dest,src,off,k)==(8,0,0,0),'unexpected addition')
+                    r[8]=(r[8]+r[0])%(1<<64)
                 elif op==0x1f:
                     r[dest]=(r[dest]-r[src])%(1<<64)
                 elif op in (0x57,0x77):
@@ -125,13 +131,22 @@ def validate(blob, binary):
     check(len(sites)==1,'ambiguous fee power')
     j=sites[0]
     fast=code[j-1][0]==0x15
+    direct=code[j+5][:3]==(0x85,16,0)
+    if direct:
+        entry=j+6+code[j+5][3]
+        check(entry>j+16 and code[entry:entry+5]==[
+            (24,9,0,-1486618624),(0,0,0,232830643),(191,150,0,0),
+            (191,39,0,0),(191,72,0,0)],'unexpected exponent handoff')
+        check(code[j+2:j+5]==[(24,3,0,276447232),(0,0,0,23283),(47,50,0,0)],
+              'modified power argument')
+    span=16 if direct else 17
     if fast:
-        check(code[j-1]==(0x15,4,17,0) and
-              code[j+17]==(0x79,0x18,10464,0),'unexpected zero-period branch')
+        check(code[j-1]==(0x15,4,span,0) and
+              code[j+span]==(0x79,0x18,10464,0),'unexpected zero-period branch')
         factor=10**18
         prove(z.And(n>=500000,n<=890000000),z.And(
               n*(factor//10**9)<2**64, (n*factor)/factor==n))
-    return dict(zero_period_shortcut=fast,ir=IR,elf=sha256(binary).hexdigest(),vault=result,
+    return dict(direct_exponent=direct,zero_period_shortcut=fast,ir=IR,elf=sha256(binary).hexdigest(),vault=result,
                 pair_terminal_paths=counts,fee_splits=2,
                 assumptions=['valid single-account loader after the entry guards',
                              'pinned floor quotient helper contracts and local-call register restoration',

@@ -14,15 +14,16 @@ REPORT = ROOT/'reports/4.0-dev3'
 
 class Search(unittest.TestCase):
     def test_screen(self):
-        report=json.loads((REPORT/'screen.json').read_text())
+        latest=REPORT.parent/'4.0-dev4'
+        report=json.loads((latest/'screen.json').read_text())
         rows=report['profiles']
-        self.assertEqual({policy(p) for p in SEARCH},set(range(64)))
+        self.assertEqual({policy(p) for p in SEARCH},set(range(256)))
         self.assertEqual({p['profile'] for p in rows},set(SEARCH))
-        self.assertEqual(len({p['sha256'] for p in rows}),64)
+        self.assertEqual(len({p['sha256'] for p in rows}),256)
         eligible=sorted((p for p in rows if p['bytes']<6000),
                         key=lambda p:(p['mean'],p['p95'],p['maximum'],p['bytes']))
         self.assertEqual(report['finalists'],[p['profile'] for p in eligible[:3]])
-        training=json.loads((REPORT/'training.json').read_text())
+        training=json.loads((latest/'training.json').read_text())
         self.assertEqual(training['selected'],min(training['profiles'],key=lambda p:p['mean'])['profile'])
 
     @unittest.skipUnless(find_spec('z3'),'requires verifier')
@@ -64,3 +65,30 @@ class Search(unittest.TestCase):
         self.assertTrue(result['zero_period_shortcut'])
         receipt=json.loads((REPORT/'power.json').read_text())
         self.assertEqual(result['elf'],receipt['profiles'][1]['sha256'])
+
+    @unittest.skipUnless(find_spec('z3'),'requires verifier')
+    def test_selected_dev4(self):
+        from rb.translation40 import validate
+        from rb.ir import encode
+        from rb.vault38 import compare_checked_sums
+        folder=REPORT.parent/'4.0-dev4'
+        selected=json.loads((folder/'selection.json').read_text())
+        src=ROOT/'bench38/finance.root'
+        with tempfile.TemporaryDirectory() as temp:
+            dest=Path(temp)/'candidate.so'
+            subprocess.run([sys.executable,'-B','rootbit.py','--finance40',selected['selected'],
+                            src,'-o',dest],cwd=ROOT,check=True)
+            image=dest.read_bytes()
+        blob=encode(src.read_text())
+        proof=validate(blob,image)
+        self.assertEqual(proof['elf'],next(p['sha256'] for p in selected['profiles']
+                                          if p['profile']==selected['selected']))
+        self.assertTrue(proof['direct_exponent'])
+        self.assertEqual(proof['pair_terminal_paths'],{2:8,6:10})
+        self.assertEqual(compare_checked_sums()['status'],'proved')
+        for instruction in (bytes.fromhex('8708000000000000'),bytes.fromhex('bf48000000000000')):
+            wrong=bytearray(image)
+            index=wrong.index(instruction,120 if instruction[0]==135 else 120+550*8)
+            wrong[index+1]^=0x10
+            with self.assertRaises(ValueError):
+                validate(blob,wrong)

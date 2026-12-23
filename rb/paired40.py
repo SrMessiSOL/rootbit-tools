@@ -8,9 +8,14 @@ def pair(c, normalize, mask=0):
     c.branch('==',0,0,'error_1')
     c.branch('>',9,0,'error_1',reg=True)
     c.branch('>',8,0,'error_1',reg=True)
-    c.mov(2,0)
-    c.alu('-',2,8,reg=True)
-    c.mov(8,2)
+    if mask & 128:
+        # Modular negation plus b yields b-c exactly after the c <= b guard.
+        c.emit(0x87,8,text='neg r8')
+        c.alu('+',8,0,reg=True)
+    else:
+        c.mov(2,0)
+        c.alu('-',2,8,reg=True)
+        c.mov(8,2)
     c.const(7,0)
     c.jump('pair40')
     c.mark('withdraw40')
@@ -32,7 +37,10 @@ def pair(c, normalize, mask=0):
     call(c,'shortFloor37')
     c.store(1,104,5)
     c.branch('<',5,7,'error_1',reg=True)
-    if mask & 4:
+    if mask & 256:
+        # Defer zero initialization until the exceptional path.
+        c.branch('==',8,0,'zeroSecond40')
+    elif mask & 4:
         # A zero second numerator still has to meet the withdrawal minimum.
         c.const(5,0)
         c.branch('==',8,0,'minimum40')
@@ -40,6 +48,10 @@ def pair(c, normalize, mask=0):
     call(c,'shortFloor37')
     c.jump('minimum40')
 
+    if mask & 256:
+        c.mark('zeroSecond40')
+        c.const(5,0)
+        c.jump('minimum40')
     c.mark('long40')
     if normalize:
         # Scale once for both products. a*scale <= D*scale <= MAX.

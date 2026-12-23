@@ -1,4 +1,4 @@
-"""Screen all 64 profiles, then compare the three finalists on the full training set."""
+"""Screen all 256 profiles, then compare the three finalists on the full training set."""
 import argparse
 import csv
 import json
@@ -34,7 +34,7 @@ def screen(folder, training, budget=5999):
         require(len(costs)==1792)
         profiles.append(dict(profile=name,bytes=size,mean=sum(costs)/len(costs),
                              p95=sorted(costs)[1702],maximum=max(costs),sha256=pin))
-    require(len({row['sha256'] for row in profiles})==64)
+    require(len({row['sha256'] for row in profiles})==len(SEARCH))
     eligible = [p for p in profiles if p['bytes']<=budget]
     eligible.sort(key=lambda p:(p['mean'],p['p95'],p['maximum'],p['bytes']))
     require(len(eligible)>=3)

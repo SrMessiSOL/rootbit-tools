@@ -119,7 +119,7 @@ def overflow_guard(a):
 
 def lower(a, profile):
     mask = policy(profile)
-    if profile in SEARCH or profile == 'grid-15p':
+    if profile in SEARCH or profile in ('grid-15p','grid-d5w'):
         profile = 'scaled-shift' if mask & 2 else 'paired-shift'
     if profile == "paired-fast":
         profile = "paired-shift"
