@@ -14,6 +14,11 @@ class Activity(TestCase):
                                      metered=1,totalTransactionCU=17,meanTransactionCU=17))
         self.assertIsNone(a.summarize('A',[])['meanTransactionCU'])
 
+    def test_missing_metadata(self):
+        report = a.summarize('A',[None,{},dict(meta=None)])
+        self.assertEqual(report['invokingTransactions'],0)
+        self.assertIsNone(report['meanTransactionCU'])
+
     def test_statement(self):
         row=dict(compatible=True,network='devnet',program='program',deploySlot=2,sha256='a'*64)
         for signer,url in [(None,'https://github.com/dev/demo'),('a','https://example.com/dev/demo')]:

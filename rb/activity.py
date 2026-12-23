@@ -26,7 +26,7 @@ def summarize(key,transactions):
     payers = set()
     calls = failures = metered = units = 0
     for tx in transactions:
-        if not tx:
+        if not tx or not tx.get('meta'):
             continue
         meta = tx['meta']
         logs = meta.get('logMessages') or []
@@ -56,7 +56,7 @@ def sample(network,row,limit=10):
                     dict(encoding='jsonParsed',commitment='finalized',maxSupportedTransactionVersion=0)]))
     return dict(**state,**summarize(key,txs),program=key,network=network,sha256=row['sha256'],
                 sampledAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                signatures=[s['signature'] for s in signatures],available=sum(bool(t) for t in txs))
+                signatures=[s['signature'] for s in signatures],available=sum(bool(t and t.get('meta')) for t in txs))
 
 
 def main(argv):
