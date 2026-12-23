@@ -52,7 +52,7 @@ def main():
               'src/tree_sitter/alloc.h','src/tree_sitter/array.h','src/tree_sitter/parser.h'):
         files['tree-sitter-rootbit/'+p]='tree-sitter-rootbit/'+p
     files.update({p.name:p for p in extras})
-    kit = pack('rootbit-dx-1.1.zip',files)
+    kit = pack('rootbit-dx-1.2.zip',files)
     artifacts = [kit,DIST/'rootbit',DIST/vsix,*extras]
     (DIST/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in artifacts))
 
