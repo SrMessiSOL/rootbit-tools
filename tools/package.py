@@ -38,7 +38,7 @@ with ZipFile(dist/f'rootbit-{version}.vsix','w') as z:
     for k,v in [('extension.vsixmanifest',manifest),('[Content_Types].xml',types)]:
         ET.fromstring(v)
         put(z,k,v)
-    for f in ('package.json','extension.js','README.md','rootbit.tmLanguage.json','language-configuration.json','snippets.json'):
+    for f in ('package.json','extension.js','indexer.js','README.md','rootbit.tmLanguage.json','language-configuration.json','snippets.json'):
         p=Path('editor')/f
         if f.endswith('.json'):json.loads(p.read_bytes())
         put(z,'extension/'+f,p.read_bytes())

@@ -301,6 +301,7 @@ def serve(inp=None,out=None):
     out=out or sys.stdout.buffer
     docs={}
     versions={}
+    disk={}
     def send(**msg):
         body=json.dumps(dict(jsonrpc='2.0',**msg)).encode()
         out.write(f'Content-Length: {len(body)}\r\n\r\n'.encode()+body)
@@ -322,9 +323,26 @@ def serve(inp=None,out=None):
         if method=='initialize':
             result={'capabilities':{'textDocumentSync':1,'hoverProvider':True,'definitionProvider':True,'referencesProvider':True,'documentFormattingProvider':True,'renameProvider':True,'documentSymbolProvider':True,'completionProvider':{'triggerCharacters':['.',':']}}}
         elif method=='exit':return
+        elif method=='rootbit/index':
+            path=p['uri']
+            if 'text' in p:
+                disk[path]=p['text']
+                if path not in versions:
+                    docs[path]=p['text']
+            else:
+                disk.pop(path,None)
+                if path not in versions:
+                    docs.pop(path,None)
+        elif method=='rootbit/refresh':
+            for path,version in versions.items():
+                send(method='textDocument/publishDiagnostics',params=dict(
+                    uri=path,version=version,diagnostics=project_issues(path,docs)))
         elif method in ('textDocument/didOpen','textDocument/didChange','textDocument/didClose'):
             if method.endswith('didClose'):
-                docs.pop(uri,None)
+                if uri in disk:
+                    docs[uri]=disk[uri]
+                else:
+                    docs.pop(uri,None)
                 issues=[]
             else:
                 docs[uri]=doc['text'] if 'text' in doc else p['contentChanges'][-1]['text']
@@ -334,7 +352,7 @@ def serve(inp=None,out=None):
                 versions.pop(uri,None)
             if uri.endswith('/Rootbit.lock') or '/vendor/' in uri:
                 base=uri.rsplit('/Rootbit.lock',1)[0] if uri.endswith('/Rootbit.lock') else uri.rsplit('/vendor/',1)[0]
-                for path in docs:
+                for path in versions:
                     if path.startswith(base+'/src/'):
                         send(method='textDocument/publishDiagnostics',params=dict(
                             uri=path,version=versions[path],diagnostics=project_issues(path,docs)))

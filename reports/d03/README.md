@@ -25,3 +25,29 @@ cd141461201b5f9a7c7523fdf405b379ac0cb8d3a608251f8bf16b252751793b  rootbit-3.9.0.
 ```
 
 Offline regression passed 117/117 tests in 119.502 seconds with `python3 -B -m unittest discover -s tests -v`.
+
+## 4.1.0.dev6 · Standalone browser and project indexing
+
+This preview supersedes the dev5 limitations on browser execution and unopened files. D03 remains open for Marketplace publication.
+
+Build the static directory with the official Pyodide 0.27.7 npm tarball. The builder checks the SHA-512 pin before unpacking a fixed list of assets. Use a new output directory.
+
+```sh
+python3 -ISB tools/browser/build.py /path/to/pyodide-0.27.7.tgz dist/playground
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/playground
+```
+
+Open http://127.0.0.1:8080/ in Chrome. Any static server can supply these files. The browser runs the Python compiler in a WebAssembly worker. No compiler service or local Python installation is needed by the visitor. The initial page and assets require a static origin. After initialization, compilation and simulation work offline in the loaded tab. Offline reload is not guaranteed. The local CLI still provides its separate loopback mode. Before any public distribution review runtime licensing and third-party notices.
+
+With Chrome and playwright-core available, run `node tools/browser/check.cjs dist/playground OUTPUT_DIRECTORY` using a fresh empty results directory. The test intercepts static requests locally, disconnects after initialization, checks all three examples at 1440, 390 and 320 CSS pixels and exports the final cases. On the tested build each ELF and complete simulation object matched native Python compile_text with the same inputs. Coverage is limited to the three included single-file programs and fixed accounts.
+
+The local VSIX was unpacked and its extension.js, indexer.js and package.json compared to the sources. The Windows VS Code 1.105.1 extension development host loaded these files with the 4.1.0.dev6 wheel in an isolated Python environment. An initial untrusted test workspace prevented activation. A fresh disposable test process with workspace trust disabled for that invocation used the maintainer-created fixture only. The normal editor profile was untouched. With only main.root open, references included a nested source and the pinned vendor declaration. Definition, hover, completion, live diagnostics and removing the nested file from the index passed. This does not test Marketplace installation.
+
+Index scope is documented in editor/README.md. The server accepts disk snapshots from the extension. Open documents override disk snapshots until closed. Other clients must implement the same notifications for unopened files.
+
+Offline full regression passed 118/118 in 136.790 seconds. Local hashes follow.
+
+```text
+e9809e384b0001fb2416189c8ea5b20aa652c53f874d8351bbec7a94ed4806cb  rootbit-3.9.1.vsix
+822c2315dd9cf47215b78fc4cb7ddc33119d643810b839daac46378e3cf93229  rootbit_solana-4.1.0.dev6-py3-none-any.whl
+```

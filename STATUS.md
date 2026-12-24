@@ -52,3 +52,5 @@ La [beta pública de D01](https://rootbit.org/beta/) conserva 4.1.0.dev2 y requi
 ## D03 · Herramientas de proyecto
 
 El fundador autorizó avanzar con D03 en paralelo mientras D01 espera participantes, sin publicar. La consulta de GitHub no encontró resultados D01. La versión local 4.1.0.dev5 integra documentos abiertos con dependencias verificadas, documentación Markdown, VSIX 3.9.0 y simulación en el playground local. Regresión sin red de 117/117. [Evidencia y pendientes](reports/d03/README.md). D03 continúa abierto hasta validar el editor, completar el navegador autónomo y publicar en Marketplace con autorización.
+
+4.1.0.dev6 · [D03 local](reports/d03/README.md) con compilación WebAssembly sin servidor de compilación, índice de proyectos locales y pruebas de VSIX 3.9.1 en VS Code 1.105.1. Regresión 118/118. D03 sigue abierto por Marketplace. D01 espera primeras experiencias humanas. GitHub no mostró respuestas de la beta. Sin publicación.

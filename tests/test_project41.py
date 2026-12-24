@@ -99,3 +99,35 @@ class Project41(unittest.TestCase):
         self.assertTrue(result['sourceMap']['ranges'])
         with self.assertRaisesRegex(ValueError,'wrong state'):
             compile_text(text,dict(case,expect={'state.value':11}))
+
+    def test_disk_overlay(self):
+        packets=io.BytesIO()
+        def send(method,params,**extra):
+            body=json.dumps(dict(method=method,params=params,**extra)).encode()
+            packets.write(f'Content-Length: {len(body)}\r\n\r\n'.encode()+body)
+        for uri,text in self.docs.items():
+            send('rootbit/index',dict(uri=uri,text=text))
+        send('rootbit/index',dict(uri='file:///p/src/nested/b.root',text=TEXT))
+        query=dict(textDocument=dict(uri=MAIN),position=POS)
+        send('textDocument/references',query,id=1)
+        send('textDocument/didOpen',dict(textDocument=dict(uri=VENDOR,text='unfinished',version=1)))
+        send('rootbit/index',dict(uri=VENDOR,text=BODY))
+        send('textDocument/definition',query,id=2)
+        send('textDocument/didClose',dict(textDocument=dict(uri=VENDOR)))
+        send('textDocument/definition',query,id=3)
+        send('rootbit/index',dict(uri=VENDOR))
+        send('textDocument/definition',query,id=4)
+        packets.seek(0)
+        out=io.BytesIO()
+        lsp.serve(packets,out)
+        out.seek(0)
+        results={}
+        while header:=out.readline():
+            out.readline()
+            msg=json.loads(out.read(int(header.split(b':')[1])))
+            if 'id' in msg:
+                results[msg['id']]=msg['result']
+        self.assertEqual(len(results[1]),2)
+        self.assertFalse(results[2])
+        self.assertEqual(results[3][0]['uri'],VENDOR)
+        self.assertFalse(results[4])

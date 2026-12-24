@@ -41,9 +41,15 @@ function reset(){version++;compiled=null;$('save').disabled=true;$('out').textCo
 async function build(run=false){
  reset();const n=version;$('status').textContent='Compiling…';
  try{
+ let v;
+ if(window.browserCompile){
+   v=await window.browserCompile($('src').value,run?$('fixture').value:null);
+ }else{
  const body=run?JSON.stringify({source:$('src').value,fixture:$('fixture').value}):$('src').value;
  const r=await fetch(run?'/simulate':'/compile',{method:'POST',headers:{'Content-Type':'text/plain'},body});
- const v=await r.json();if(n!==version)return;if(!r.ok)throw Error(v.error||'Compilation failed');
+ v=await r.json();if(!r.ok)throw Error(v.error||'Compilation failed');
+ }
+ if(n!==version)return;
  compiled=v;if(run)$('tab').value='simulation';show();$('save').disabled=false;$('status').textContent=atob(v.elf).length+' bytes · '+v.profile.stack_bytes+' stack bytes · ≤ '+v.profile.max_instructions+' local instructions';
  }catch(e){if(n!==version)return;$('status').className='bad';$('status').textContent=run?'Simulation error':'Compile error';$('out').textContent=e.message}
 }

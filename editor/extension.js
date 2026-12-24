@@ -67,7 +67,7 @@ exports.activate = function (ctx) {
   }
   function location(doc,item) {
     const {start,end}=item.range;
-    return new vscode.Location(docs.get(item.uri)?.uri || doc.uri,new vscode.Range(start.line,start.character,end.line,end.character));
+    return new vscode.Location(item.uri ? vscode.Uri.parse(item.uri) : doc.uri,new vscode.Range(start.line,start.character,end.line,end.character));
   }
   function close(doc) {
     const uri = doc.uri.toString();
@@ -161,5 +161,39 @@ exports.activate = function (ctx) {
         }) : [];
       }
     }, '.', ':'));
+  const {snapshot} = require('./indexer');
+  let revision=0, refreshTimer;
+  let disk=new Map();
+  async function refresh() {
+    const ticket=++revision;
+    const next=new Map();
+    for (const folder of vscode.workspace.workspaceFolders || []) {
+      if (folder.uri.scheme!=='file') continue;
+      try {
+        for (const [file,text] of await snapshot(folder.uri.fsPath)) {
+          next.set(vscode.Uri.file(file).toString(),text);
+        }
+      } catch (e) { vscode.window.showWarningMessage('Rootbit index: '+e.message); }
+    }
+    if (ticket!==revision || stopped) return;
+    for (const uri of disk.keys()) {
+      if (!next.has(uri)) send('rootbit/index',{uri});
+    }
+    for (const [uri,text] of next) {
+      if (disk.get(uri)!==text) send('rootbit/index',{uri,text});
+    }
+    disk=next;
+    send('rootbit/refresh',{});
+  }
+  function schedule() {
+    ++revision;
+    clearTimeout(refreshTimer);
+    refreshTimer=setTimeout(refresh,180);
+  }
+  const watcher=vscode.workspace.createFileSystemWatcher('**/{Rootbit.json,Rootbit.lock,*.root}');
+  ctx.subscriptions.push(watcher,watcher.onDidCreate(schedule),watcher.onDidChange(schedule),
+    watcher.onDidDelete(schedule),vscode.workspace.onDidChangeWorkspaceFolders(schedule),
+    {dispose:()=>clearTimeout(refreshTimer)});
+  refresh();
   vscode.workspace.textDocuments.forEach(sync);
 };
