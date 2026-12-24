@@ -48,3 +48,7 @@ El fundador aprobó la beta D01 y el trabajo paralelo en D02 dentro de 4.1. El k
 La [beta pública de D01](https://rootbit.org/beta/) conserva 4.1.0.dev2 y requiere revisión humana. El panel no cierra el criterio. La rama local 4.1.0.dev3 incorpora [generación determinista y reproducción](reports/d02/README.md). La CLI portátil y el wheel coincidieron en los 32 casos del ejemplo. D02 sigue abierto.
 
 4.1.0.dev4 · D02 completo en la rama local. [Evidencia y ejemplos](reports/d02/README.md) de generación de hasta 16 entradas, reducción acotada y mapas de líneas para build, debug y trace. Regresión sin red de 112/112. Coincidieron los 10.000 resultados de dos entradas y los 32 del ejemplo original entre el wheel y la CLI portátil. La consulta de la beta en GitHub no encontró respuestas. D01 sigue pendiente de participantes reales. D03 permanece abierto. Sin cambios de distribución pública.
+
+## D03 · Herramientas de proyecto
+
+El fundador autorizó avanzar con D03 en paralelo mientras D01 espera participantes, sin publicar. La consulta de GitHub no encontró resultados D01. La versión local 4.1.0.dev5 integra documentos abiertos con dependencias verificadas, documentación Markdown, VSIX 3.9.0 y simulación en el playground local. Regresión sin red de 117/117. [Evidencia y pendientes](reports/d03/README.md). D03 continúa abierto hasta validar el editor, completar el navegador autónomo y publicar en Marketplace con autorización.

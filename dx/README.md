@@ -1,6 +1,6 @@
 # Rootbit Developer Experience 1.3 preview
 
-For Rootbit 4.1.0.dev4. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
+For Rootbit 4.1.0.dev5. Python 3.10 or newer runs the portable CLI. A Solana installation, wallet or network connection is unnecessary for this walkthrough. Formal verification requires z3-solver 4.13.4.0 in the interpreter used by the CLI.
 
 ## First project
 
@@ -172,3 +172,9 @@ Use the canonical financial source and an interpreter with Z3 installed.
 The 256-profile search varies fee splitting, paired division, zero exits and single-word division. The search also varies zero-period handling and register use for Claim and exponentiation. The claim40 profile scales both wide ratios once, selects a verified fee layout and shares the false rent exit. The flow40 backend uses the grid-d5w arithmetic with a synthesized dispatch and global register liveness. The experimental range40 and native40 profiles change the division strategy. These profiles depend on the pinned finance layout. The translator checks specific paths under documented helper contracts. The epoch verifier covers the pinned example under a successful SPL transfer model.
 
 See the [measurement report](reports/4.0-dev6/README.md) and [joint replay format](bench38/REPLAY.md) for the comparison scope.
+
+## Project tools in 4.1.0.dev5
+
+- Run `rootbit build --locked --emit md` from a project to generate build/main.md with instruction fields, account order, permissions, data offsets and available ABI constraints.
+- With the local 3.9.0 VSIX and matching CLI, open the project's Rootbit.lock, src/main.root and matching vendor files together. Try completions after an import alias and `::`. Find references across open programs with Shift+F12. The server validates in-memory dependencies against the open lock.
+- Run `rootbit play` and open the loopback URL printed by the CLI. Choose an example, edit the JSON fixture and choose Run locally. Inspect the resulting state, instruction trace, documentation and source map. Compilation runs in the local CLI. Simulation accepts one concrete case for fixed data accounts, shows up to 256 steps and displays large integers as decimal strings. Use the CLI for project imports and generated suites.

@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--external-cu", type=int, help="assumed total syscall and CPI cost, including retries")
     parser.add_argument("--no-opt", action="store_true", help="use the 0.5 code generator")
     parser.add_argument("-o", type=Path)
-    parser.add_argument("--emit", choices=["so","rbb","asm","bits","json","idl","mjs","ts","rs"], default="so")
+    parser.add_argument("--emit", choices=["so","rbb","asm","bits","json","md","idl","mjs","ts","rs"], default="so")
     parser.add_argument("--source-map",action="store_true",help="write an adjacent .map.json for a source ELF")
     parser.add_argument("--manifest",action="store_true",help="write an adjacent .manifest.json during ELF build")
     parser.add_argument("--program",help="compare a verified rebuild with a deployed program")
@@ -261,7 +261,7 @@ def main():
                 profile.validate(elf)
                 print("Measured profile", profile.name, file=sys.stderr)
         else:
-            if args.emit in ("json","idl","mjs","ts","rs"):
+            if args.emit in ("json","md","idl","mjs","ts","rs"):
                 raise ValueError("this output requires a modern Rootbit program")
             elf = legacy.compile_program(blob)
             asm = "\n".join(legacy.listing(elf))
@@ -296,9 +296,17 @@ def main():
                 args.o.write_text(result)
             else:print(result,end="")
             return
-        if args.emit in ("idl","mjs","ts","rs"):
+        if args.emit in ("md","idl","mjs","ts","rs"):
             abi = client.interface(compiler.p,metadata)
-            result = (client.sdk(abi) if args.emit=="mjs" else client.typed(abi,args.emit=="rs") if args.emit in ("ts","rs") else json.dumps(abi,indent=2)+"\n").encode()
+            if args.emit=="md":
+                from rb.docgen import markdown
+                result = markdown(abi).encode()
+            elif args.emit=="mjs":
+                result = client.sdk(abi).encode()
+            elif args.emit in ("ts","rs"):
+                result = client.typed(abi,args.emit=="rs").encode()
+            else:
+                result = (json.dumps(abi,indent=2)+"\n").encode()
         elif args.emit=="json":
             result = (json.dumps(analyze(compiler),indent=2)+"\n").encode()
         else:

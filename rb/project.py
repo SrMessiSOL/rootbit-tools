@@ -60,7 +60,11 @@ def unique_entries(pairs):
 def lock(base):
     meta=json.loads(read(local(base,MANIFEST)))
     check(isinstance(meta,dict) and isinstance(meta.get('name'),str),'invalid project')
-    deps=json.loads(read(local(base,LOCK)), object_pairs_hook=unique_entries)
+    return parse_lock(read(local(base,LOCK)))
+
+
+def parse_lock(data):
+    deps=json.loads(data, object_pairs_hook=unique_entries)
     check(isinstance(deps,dict) and len(deps)<=64,'invalid lock')
     for k,v in deps.items():
         ident(k)
@@ -107,7 +111,10 @@ def source(path, *, text=None, origins=None):
         origins[:] = range(1, len(text.splitlines())+1)
     if not re.search(r'(?m)^\s*use\s+',text):return text
     base=path.resolve().parent.parent
-    deps=lock(base)
+    return expand_modules(text, lock(base), lambda h: read(local(base,'vendor/'+h+'.root')), origins)
+
+
+def expand_modules(text, deps, load, origins=None):
     output=[]
     namespaces={}
     old_names = set()
@@ -118,7 +125,7 @@ def source(path, *, text=None, origins=None):
         if m:
             name=m[1]
             check(name in deps,'missing package '+name)
-            data=read(local(base,'vendor/'+deps[name]+'.root'))
+            data=load(deps[name])
             check(validate(data)==deps[name],'package integrity failure')
             total+=len(data)
             check(total<=MAX_SOURCE,'project too large')

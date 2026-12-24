@@ -122,14 +122,18 @@ def references(text, uri, pos, include_declaration):
     return [loc for key, loc, decl in items if key == name and (include_declaration or not decl)]
 
 
-def diagnostics(text):
+def diagnostics(text, origins=None):
     try:
         if len(text)>65536: raise ValueError('editor source limit exceeded')
-        Compiler(Program(encode(text))).build()
+        if origins is None:
+            origins = list(range(1,len(text.splitlines())+1))
+        Compiler(Program(encode(text,origins=origins))).build()
         return []
     except Exception as exc:
         m=re.search(r'line (\d+)',str(exc))
         line=max(0,min(text.count('\n'),int(m[1])-1 if m else 0))
+        if m and origins and line < len(origins):
+            line = (origins[line] or 1)-1
         point=dict(line=line,character=0)
         from difflib import get_close_matches
         message=str(exc)
@@ -192,29 +196,93 @@ def rename(text, uri, pos, new):
     return dict(changes={uri:edits})
 
 
+def workspace(uri, docs):
+    from . import project, registry
+    base = uri.rsplit('/src/',1)[0]
+    lock = base+'/Rootbit.lock'
+    if lock in docs:
+        pins = project.parse_lock(docs[lock])
+    else:
+        pins = {k.split('@')[0]:v for k,v in registry.index('builtin').items()}
+
+    def load(digest):
+        path = base+'/vendor/'+digest+'.root'
+        if path not in docs:
+            raise ValueError('Open Rootbit.lock and vendor/'+digest+'.root to check this import')
+        return docs[path].encode()
+    return base, pins, load
+
+
+def project_issues(uri, docs):
+    from . import project
+    text = docs[uri]
+    try:
+        if uri.endswith('/Rootbit.lock'):
+            project.parse_lock(text)
+            return []
+        if '/vendor/' in uri:
+            if not uri.endswith('/'+project.validate(text.encode())+'.root'):
+                raise ValueError('Package content differs from its filename digest')
+            return []
+        if '/src/' not in uri or not re.search(r'(?m)^\s*use\s+', text):
+            return diagnostics(text)
+        _, pins, load = workspace(uri, docs)
+        origins = []
+        expanded = project.expand_modules(text, pins, load, origins)
+        return diagnostics(expanded,origins)
+    except (ValueError, TypeError, RecursionError, AttributeError) as exc:
+        point = dict(line=0,character=0)
+        return [dict(range=dict(start=point,end=point),severity=1,source='rootbit',message=str(exc))]
+
+
 def imports(text, uri, docs):
-    # Never read a workspace path. Only navigate to open, bundled library bytes.
-    from .registry import index
-    import hashlib
+    from .project import validate
     if not uri.startswith('file:') or '/src/' not in uri:
         return
-    base = uri.rsplit('/src/',1)[0]
-    pins = {k.split('@')[0]:v for k,v in index('builtin').items()}
-    for match in re.finditer(r'(?m)^[ \t]*use\s+(\w+)(?:[ \t]+as[ \t]+(\w+))?[ \t]*$', text):
+    try:
+        base, pins, load = workspace(uri, docs)
+    except (ValueError, TypeError, RecursionError, AttributeError):
+        return
+    for match in re.finditer(r'(?m)^[ \t]*use[ \t]+(\w+)(?:[ \t]+as[ \t]+(\w+))?[ \t]*\r?$', text):
         digest = pins.get(match[1])
         if not digest:
             continue
+        try:
+            body = load(digest)
+            if validate(body) != digest:
+                continue
+        except (ValueError, RecursionError):
+            continue
         path = base+'/vendor/'+digest+'.root'
-        body = docs.get(path, '')
-        if hashlib.sha256(body.encode()).hexdigest() == digest:
-            for name, loc in locations(body, path):
-                yield (match[2]+'::' if match[2] else '')+name, loc
+        for name, loc in locations(body.decode(), path):
+            yield (match[2]+'::' if match[2] else '')+name, loc
+
+
+def project_refs(uri, pos, docs, include=False):
+    text = docs.get(uri,'')
+    found = jump(text,uri,pos,docs)
+    if len(found)!=1 or '/vendor/' not in found[0]['uri']:
+        return references(text,uri,pos,include)
+    target = found[0]
+    hits = [target] if include else []
+    for path, data in docs.items():
+        if '/src/' not in path:
+            continue
+        for name, loc in imports(data,path,docs):
+            if loc != target:
+                continue
+            pattern = re.compile(r'(?<![\w.:])'+re.escape(name)+r'\b')
+            for i,row in enumerate(data.split('\n')):
+                code = _source(row)
+                if code.lstrip().startswith('use '):
+                    continue
+                for token in pattern.finditer(code):
+                    hits.append(_location(path,i,row,*token.span()))
+    return hits
 
 
 def jump(text, uri, pos, docs):
     local = definition(text, uri, pos)
-    if local:
-        return local
     rows = text.split('\n')
     if not 0 <= pos['line'] < len(rows):
         return []
@@ -222,14 +290,17 @@ def jump(text, uri, pos, docs):
     for token in re.finditer(r'\b\w+(?:::\w+)?', _source(row)):
         span = _location(uri, pos['line'], row, *token.span())['range']
         if span['start']['character'] <= pos['character'] <= span['end']['character']:
+            if local and '::' not in token[0]:
+                return local
             return [loc for key, loc in imports(text, uri, docs) if key == token[0]]
-    return []
+    return local
 
 
 def serve(inp=None,out=None):
     inp=inp or sys.stdin.buffer
     out=out or sys.stdout.buffer
     docs={}
+    versions={}
     def send(**msg):
         body=json.dumps(dict(jsonrpc='2.0',**msg)).encode()
         out.write(f'Content-Length: {len(body)}\r\n\r\n'.encode()+body)
@@ -257,14 +328,23 @@ def serve(inp=None,out=None):
                 issues=[]
             else:
                 docs[uri]=doc['text'] if 'text' in doc else p['contentChanges'][-1]['text']
-                issues=diagnostics(docs[uri])
+                versions[uri]=doc.get('version')
+                issues=project_issues(uri,docs)
+            if method.endswith('didClose'):
+                versions.pop(uri,None)
+            if uri.endswith('/Rootbit.lock') or '/vendor/' in uri:
+                base=uri.rsplit('/Rootbit.lock',1)[0] if uri.endswith('/Rootbit.lock') else uri.rsplit('/vendor/',1)[0]
+                for path in docs:
+                    if path.startswith(base+'/src/'):
+                        send(method='textDocument/publishDiagnostics',params=dict(
+                            uri=path,version=versions[path],diagnostics=project_issues(path,docs)))
             send(method='textDocument/publishDiagnostics',params=dict(uri=uri,version=doc.get('version'),diagnostics=issues))
         elif method=='textDocument/hover':
             text=docs.get(uri,'')
-            found=definition(text,uri,p['position'])
+            found=jump(text,uri,p['position'],docs)
             if found:
                 row=found[0]['range']['start']['line']
-                result={'contents':{'kind':'plaintext','value':text.split('\n')[row].strip()}}
+                result={'contents':{'kind':'plaintext','value':docs[found[0]['uri']].split('\n')[row].strip()}}
         elif method=='textDocument/definition':
             result=jump(docs.get(uri,''),uri,p['position'],docs)
         elif method=='textDocument/formatting':
@@ -272,7 +352,7 @@ def serve(inp=None,out=None):
         elif method=='textDocument/rename':
             result=rename(docs.get(uri,''),uri,p['position'],p['newName'])
         elif method=='textDocument/references':
-            result=references(docs.get(uri,''),uri,p['position'],
+            result=project_refs(uri,p['position'],docs,
                               p.get('context',{}).get('includeDeclaration',False))
         elif method=='textDocument/documentSymbol':
             result=[dict(name=k,kind=13,location=v) for k,v in locations(docs.get(uri,''),uri)]
@@ -283,12 +363,14 @@ def serve(inp=None,out=None):
             line=lines[pos['line']] if 0<=pos['line']<len(lines) else ''
             prefix=line.encode('utf-16-le')[:2*pos['character']].decode('utf-16-le','ignore')
             options=set() if re.search(r'::\w*$',prefix) else set(completions(text,prefix))
-            if 'use ' in text:
-                for name,_ in imports(text,uri,docs):
+            details={}
+            if re.search(r'(?m)^\s*use\s+',text):
+                for name,loc in imports(text,uri,docs):
                     module,_,item=name.rpartition('::')
-                    if not module or re.search(r'\b'+re.escape(module)+r'::\w*$', prefix):
+                    if (not module and not re.search(r'::\w*$',prefix)) or (module and re.search(r'\b'+re.escape(module)+r'::\w*$', prefix)):
                         options.add(item)
-            result=[{'label':k} for k in sorted(options)]
+                        details[item]=docs[loc['uri']].split('\n')[loc['range']['start']['line']].strip()
+            result=[{'label':k,'detail':details.get(k,'')} for k in sorted(options)]
         elif method!='shutdown' and 'id' in msg:
             send(id=msg['id'],error=dict(code=-32601,message='Unsupported method'))
             continue

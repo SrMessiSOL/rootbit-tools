@@ -76,8 +76,12 @@ exports.activate = function (ctx) {
     if (docs.delete(uri)) send('textDocument/didClose',{textDocument:{uri}});
     collection.delete(doc.uri);
   }
+  function supported(doc) {
+    return doc.languageId === 'rootbit' ||
+      (doc.uri.scheme === 'file' && doc.uri.path.endsWith('/Rootbit.lock'));
+  }
   function sync(doc) {
-    if (stopped || doc.languageId !== 'rootbit' || doc.isClosed) return;
+    if (stopped || !supported(doc) || doc.isClosed) return;
     const uri = doc.uri.toString();
     clearTimeout(timers.get(uri));
     timers.delete(uri);
@@ -93,7 +97,7 @@ exports.activate = function (ctx) {
   ctx.subscriptions.push({dispose:()=>stop()}, collection,
     vscode.workspace.onDidOpenTextDocument(sync),
     vscode.workspace.onDidChangeTextDocument(({document:doc})=>{
-      if (doc.languageId !== 'rootbit' || !doc.isDirty && !docs.has(doc.uri.toString())) return;
+      if (!supported(doc) || !doc.isDirty && !docs.has(doc.uri.toString())) return;
       const uri = doc.uri.toString();
       clearTimeout(timers.get(uri));
       timers.set(uri,setTimeout(()=>sync(doc),220));
@@ -150,7 +154,11 @@ exports.activate = function (ctx) {
           pending.set(request,resolve);
           send('textDocument/completion',{textDocument:{uri},position},request);
         });
-        return version === doc.version ? items.map(i=>new vscode.CompletionItem(i.label)) : [];
+        return version === doc.version ? items.map(i=>{
+          const item = new vscode.CompletionItem(i.label);
+          item.detail = i.detail;
+          return item;
+        }) : [];
       }
     }, '.', ':'));
   vscode.workspace.textDocuments.forEach(sync);
