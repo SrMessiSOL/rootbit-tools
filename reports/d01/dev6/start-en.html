@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Rootbit · First program</title>
+<style>
+body{max-width:740px;margin:3rem auto;padding:0 1rem;color:#10362c;background:#f6f8f3;font:17px/1.55 system-ui}button,select,input,a{font:inherit;max-width:100%}select,button{padding:.6rem;border:1px solid #12634a;border-radius:.5rem}button,pre{background:#073d32;color:#bcffdb;padding:1rem;border-radius:.6rem}pre{overflow:auto;font:15px/1.8 monospace}button{cursor:pointer}h1{line-height:1.1}a{color:#096448}label{display:block;margin:.8rem 0}output{font-weight:bold}
+</style></head><body>
+<main>
+<strong>ROOTBIT / 4.1.0.dev6</strong>
+<h1>Your first Solana program</h1>
+<p>For first-time Rootbit users. You need Python 3.10 or later with venv and pip. Extract the kit first. No wallet, account or network is required to run this test.</p>
+<p>The clock starts when you press Start. Keep this page open without refreshing. You can stop at any time. Your program stays on this device. The optional CSV contains timing and setup details only.</p>
+<label>System <select id="platform"><option>Windows</option><option>macOS</option><option>Linux</option></select></label>
+<label>Python <select id="py"><option>3.10</option><option>3.11</option><option>3.12</option><option>3.13</option><option>3.14</option><option>Other</option></select></label>
+<button id="begin">Start</button>
+<section hidden id="task">
+<h2>Install and run</h2>
+<p>Open <span id="shell"></span> in the extracted folder that contains this page and the wheel. Run each line in order. If a step fails, retry without restarting the clock.</p>
+<pre id="commands"></pre>
+<p>When you see “Local tests passed: 1”, select <code>my-vault/build/main.so</code> below. The clock stops at file selection if the file matches.</p>
+<input type="file" id="elf" aria-label="Choose main.so"><p><output id="message"></output></p>
+<details><summary>I couldn’t finish</summary>
+<label>Where did you get stuck? <select id="stage"><option>environment</option><option>install</option><option>quickstart</option><option>verify</option><option>other</option></select></label>
+<button id="stop">Record incomplete attempt</button></details>
+</section>
+<section hidden id="result">
+<h2 id="outcome"></h2>
+<label>Retries <input id="retries" type="number" value="0" min="0" max="999"></label>
+<label><input type="checkbox" id="help"> I received help during this attempt</label>
+<button id="download">Save CSV for rootbit.org/beta/</button>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let start,elapsed,passed,stage;
+el('begin').onclick=()=>{
+  start=performance.now();
+  for(const key of ['platform','py','begin']) el(key).disabled=true;
+  el('begin').hidden=true;
+  const win=el('platform').value==='Windows';
+  const python=win?'.\\.venv\\Scripts\\python.exe':'.venv/bin/python';
+  const cli=win?'.\\.venv\\Scripts\\rootbit.exe':'.venv/bin/rootbit';
+  el('shell').textContent=win?'PowerShell':'Terminal';
+  el('commands').textContent=[
+    (win?'py -3':'python3')+' -m venv .venv',
+    python+' -m pip install --no-index rootbit_solana-4.1.0.dev6-py3-none-any.whl',
+    cli+' quickstart my-vault'
+  ].join('\n');
+  el('task').hidden=false;
+};
+function finish(success,time,where){
+  if(elapsed!==undefined)return;
+  elapsed=Math.ceil(time-start)/1000;
+  passed=success;
+  stage=where;
+  el('task').hidden=true;
+  el('outcome').textContent=(passed?'Program verified':'Incomplete attempt')+' · '+elapsed+' s';
+  el('result').hidden=false;
+}
+el('elf').onchange=async event=>{
+  const time=performance.now(),file=event.target.files[0];
+  if(!file)return;
+  event.target.value='';
+  try{
+    if(file.size===456){
+      const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
+      const digest=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      if(digest==='c0a64d22b911aaaef4c9701e3e65fb32cdda371bbdbf23573fa79d40e2c29145'){
+        finish(true,time,'');return;
+      }
+    }
+    el('message').textContent='File does not match. Check the folder and choose main.so again.';
+  }catch{el('message').textContent='Browser verification failed. You can record an incomplete attempt.'}
+};
+el('stop').onclick=()=>finish(false,performance.now(),el('stage').value);
+el('download').onclick=()=>{
+  const retries=el('retries');retries.required=true;
+  if(!retries.reportValidity())return;
+  const row=[el('platform').value,el('py').value,'4.1.0.dev6','wheel',elapsed,Number(passed),retries.valueAsNumber,Number(el('help').checked),stage];
+  const csv='platform,python_version,compiler_version,install_method,elapsed_seconds,success,retries,assisted,failure_stage\n'+row.join(',')+'\n';
+  const a=document.createElement('a');
+  a.download='rootbit-d01.csv';
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+</script></body></html>
